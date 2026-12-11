@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BharatTrade Pro — Admin Panel</title>
+  <style>
+    :root {
+      --bg: #05080f;
+      --panel: #0c1220;
+      --panel-2: #121b2e;
+      --border: #1d2b45;
+      --text: #f1f5fc;
+      --muted: #8b9bb7;
+      --green: #16c784;
+      --red: #ea3943;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; }
+    button { cursor: pointer; border: none; border-radius: 8px; font-weight: 700; padding: 7px 11px; font-size: 0.78rem; }
+    .input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 10px 12px; border-radius: 9px; font-size: 0.9rem; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .login-box { max-width: 390px; margin: 60px auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn { background: var(--panel-2); color: var(--muted); padding: 9px 14px; font-size: 0.84rem; }
+    .tab-btn.active { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); color: #041e13; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 9px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); }
+    .hidden { display: none; }
+    .toast { position: fixed; bottom: 18px; right: 18px; background: var(--panel-2); border: 1px solid var(--blue); padding: 10px 14px; border-radius: 9px; font-size: 0.84rem; display: none; z-index: 99; }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <div id="adminLoginView" class="card login-box">
+    <h2 style="color:var(--green); margin-bottom:6px;">BharatTrade Admin</h2>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">Firebase Admin Email & Password से लॉगिन करें।</p>
+    <form onsubmit="adminLogin(event)">
+      <label style="display:block; font-size:0.78rem; color:var(--muted); margin-bottom:4px;">Admin Email</label>
+      <input id="admEmail" class="input" type="email" required placeholder="admin@bharattrade.app" />
+      <label style="display:block; font-size:0.78rem; color:var(--muted); margin:10px 0 4px;">Password</label>
+      <input id="admPass" class="input" type="password" required placeholder="Password" />
+      <button class="btn-blue" style="width:100%; margin-top:14px; padding:11px; font-size:0.92rem;" type="submit">Login to Admin Panel</button>
+    </form>
+  </div>
+
+  <div id="adminDashboard" class="hidden" style="max-width:1280px; margin:0 auto;">
+    <div class="topbar">
+      <div>
+        <h2 style="color:var(--green);">BharatTrade Pro — Admin Control</h2>
+        <div id="admUserInfo" style="font-size:0.78rem; color:var(--muted);"></div>
+      </div>
+      <button class="btn-red" onclick="adminLogout()">Logout</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('tab-deposits', this)">Deposits</button>
+      <button class="tab-btn" onclick="showTab('tab-withdrawals', this)">Withdrawals</button>
+      <button class="tab-btn" onclick="showTab('tab-users', this)">Users & Balances</button>
+      <button class="tab-btn" onclick="showTab('tab-settings', this)">Settings</button>
+    </div>
+
+    <div id="tab-deposits" class="card adm-tab">
+      <h3>Deposit Requests</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Code</th>
+              <th>UTR</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="depositsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-withdrawals" class="card adm-tab hidden">
+      <h3>Withdrawal Requests</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Code</th>
+              <th>Destination</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="withdrawalsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-users" class="card adm-tab hidden">
+      <h3>All Users</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>ID / Code</th>
+              <th>Balance (₹)</th>
+              <th>Status</th>
+              <th>Update Balance</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-settings" class="card adm-tab hidden" style="max-width:520px;">
+      <h3>App Settings</h3>
+      <label style="display:block; font-size:0.8rem; color:var(--muted); margin:10px 0 4px;">Receiver UPI ID</label>
+      <input id="cfgUpi" class="input" type="text" value="meena12184@ptaxis" />
+
+      <label style="display:block; font-size:0.8rem; color:var(--muted); margin:10px 0 4px;">Minimum Deposit (₹)</label>
+      <input id="cfgMinDep" class="input" type="number" min="100" value="2000" />
+
+      <label style="display:block; font-size:0.8rem; color:var(--muted); margin:10px 0 4px;">Payout Multiplier (e.g. 1.85 = 85% profit)</label>
+      <input id="cfgPayout" class="input" type="number" step="0.01" min="1.1" value="1.85" />
+
+      <button class="btn-green" style="margin-top:14px; padding:10px 16px; font-size:0.88rem;" onclick="saveSettings()">Save Settings</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      onSnapshot,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "bharattrade-pro.firebaseapp.com",
+      projectId: "bharattrade-pro",
+      storageBucket: "bharattrade-pro.firebasestorage.app",
+      messagingSenderId: "460001361444",
+      appId: "1:460001361444:web:e62c38922b7169a57de2b1",
+      measurementId: "G-N8KYZHB7ZP"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let unsubs = [];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    window.showTab = function(id, btn) {
+      document.querySelectorAll(".adm-tab").forEach(t => t.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    };
+
+    window.adminLogin = async function(e) {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("admEmail").value.trim(), document.getElementById("admPass").value);
+        showToast("Admin logged in");
+      } catch (err) {
+        showToast("Login failed: " + err.message);
+      }
+    };
+
+    window.adminLogout = async function() {
+      unsubs.forEach(fn => fn());
+      unsubs = [];
+      await signOut(auth);
+    };
+
+    async function appendUserHistory(uid, entry) {
+      const uRef = doc(db, "users", uid);
+      const snap = await getDoc(uRef);
+      if (!snap.exists()) return null;
+      const data = snap.data();
+      const hist = Array.isArray(data.history) ? data.history : [];
+      hist.unshift(entry);
+      return { ref: uRef, bal: Number(data.balance || 0), hist: hist.slice(0, 100) };
+    }
+
+    window.handleDeposit = async function(depId, action) {
+      try {
+        const dRef = doc(db, "deposits", depId);
+        const dSnap = await getDoc(dRef);
+        if (!dSnap.exists()) return;
+        const dep = dSnap.data();
+        if (dep.status !== "pending") return showToast("Already processed");
+
+        await updateDoc(dRef, { status: action });
+        const userPack = await appendUserHistory(dep.uid, {
+          time: new Date().toLocaleTimeString("en-IN"),
+          type: "Deposit",
+          details: `UTR: ${dep.utr}`,
+          amount: `+₹${Number(dep.amount).toLocaleString("en-IN")}`,
+          status: action === "approved" ? "Approved" : "Rejected"
+        });
+
+        if (userPack) {
+          const nextBal = action === "approved" ? userPack.bal + Number(dep.amount || 0) : userPack.bal;
+          await updateDoc(userPack.ref, { balance: nextBal, history: userPack.hist });
+        }
+        showToast(`Deposit ${action}`);
+      } catch (err) {
+        showToast("Error: " + err.message);
+      }
+    };
+
+    window.handleWithdraw = async function(wdId, action) {
+      try {
+        const wRef = doc(db, "withdrawals", wdId);
+        const wSnap = await getDoc(wRef);
+        if (!wSnap.exists()) return;
+        const wd = wSnap.data();
+        if (wd.status !== "pending") return showToast("Already processed");
+
+        await updateDoc(wRef, { status: action });
+        const userPack = await appendUserHistory(wd.uid, {
+          time: new Date().toLocaleTimeString("en-IN"),
+          type: "Withdraw",
+          details: `To ${wd.destination}`,
+          amount: `-₹${Number(wd.amount).toLocaleString("en-IN")}`,
+          status: action === "approved" ? "Approved" : "Rejected"
+        });
+
+        if (userPack) {
+          const nextBal = action === "rejected" ? userPack.bal + Number(wd.amount || 0) : userPack.bal;
+          await updateDoc(userPack.ref, { balance: nextBal, history: userPack.hist });
+        }
+        showToast(`Withdrawal ${action}`);
+      } catch (err) {
+        showToast("Error: " + err.message);
+      }
+    };
+
+    window.updateUserBal = async function(uid) {
+      const inp = document.getElementById(`bal-inp-${uid}`);
+      const val = Number(inp?.value);
+      if (!isFinite(val) || val < 0) return showToast("Valid balance डालें");
+      try {
+        await updateDoc(doc(db, "users", uid), { balance: val });
+        showToast("Balance updated");
+      } catch (err) {
+        showToast("Update error: " + err.message);
+      }
+    };
+
+    window.toggleBlockUser = async function(uid, currentStatus) {
+      const next = currentStatus === "blocked" ? "active" : "blocked";
+      try {
+        await updateDoc(doc(db, "users", uid), { status: next });
+        showToast(`User ${next}`);
+      } catch (err) {
+        showToast("Error: " + err.message);
+      }
+    };
+
+    window.saveSettings = async function() {
+      try {
+        await setDoc(doc(db, "settings", "config"), {
+          upiId: document.getElementById("cfgUpi").value.trim(),
+          minDeposit: Number(document.getElementById("cfgMinDep").value) || 2000,
+          payoutRate: Number(document.getElementById("cfgPayout").value) || 1.85
+        }, { merge: true });
+        showToast("Settings saved");
+      } catch (err) {
+        showToast("Save error: " + err.message);
+      }
+    };
+
+    function startListeners() {
+      unsubs.forEach(fn => fn());
+      unsubs = [];
+
+      unsubs.push(onSnapshot(query(collection(db, "deposits"), orderBy("createdAt", "desc")), (snap) => {
+        const rows = [];
+        snap.forEach(docSnap => {
+          const d = docSnap.data();
+          rows.push(`
+            <tr>
+              <td>${d.userName || "-"}</td>
+              <td>${d.publicCode || "-"}</td>
+              <td>${d.utr || "-"}</td>
+              <td>₹${Number(d.amount || 0).toLocaleString("en-IN")}</td>
+              <td>${d.status}</td>
+              <td>
+                ${d.status === "pending"
+                  ? `<button class="btn-green" onclick="handleDeposit('${docSnap.id}','approved')">Approve</button>
+                     <button class="btn-red" onclick="handleDeposit('${docSnap.id}','rejected')">Reject</button>`
+                  : "-"}
+              </td>
+            </tr>
+          `);
+        });
+        document.getElementById("depositsBody").innerHTML = rows.join("") || `<tr><td colspan="6">No deposits</td></tr>`;
+      }, () => {}));
+
+      unsubs.push(onSnapshot(query(collection(db, "withdrawals"), orderBy("createdAt", "desc")), (snap) => {
+        const rows = [];
+        snap.forEach(docSnap => {
+          const w = docSnap.data();
+          rows.push(`
+            <tr>
+              <td>${w.userName || "-"}</td>
+              <td>${w.publicCode || "-"}</td>
+              <td>${w.destination || "-"}</td>
+              <td>₹${Number(w.amount || 0).toLocaleString("en-IN")}</td>
+              <td>${w.status}</td>
+              <td>
+                ${w.status === "pending"
+                  ? `<button class="btn-green" onclick="handleWithdraw('${docSnap.id}','approved')">Approve</button>
+                     <button class="btn-red" onclick="handleWithdraw('${docSnap.id}','rejected')">Reject</button>`
+                  : "-"}
+              </td>
+            </tr>
+          `);
+        });
+        document.getElementById("withdrawalsBody").innerHTML = rows.join("") || `<tr><td colspan="6">No withdrawals</td></tr>`;
+      }, () => {}));
+
+      unsubs.push(onSnapshot(collection(db, "users"), (snap) => {
+        const rows = [];
+        snap.forEach(docSnap => {
+          const u = docSnap.data();
+          rows.push(`
+            <tr>
+              <td>${u.name || "-"}</td>
+              <td>${u.publicCode || "-"} (${u.displayId || ""})</td>
+              <td>₹${Number(u.balance || 0).toFixed(2)}</td>
+              <td>${u.status || "active"}</td>
+              <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                <input id="bal-inp-${docSnap.id}" class="input" style="width:110px; padding:6px 8px;" type="number" value="${Number(u.balance || 0)}" />
+                <button class="btn-blue" onclick="updateUserBal('${docSnap.id}')">Set</button>
+                <button class="btn-ghost" onclick="toggleBlockUser('${docSnap.id}','${u.status || "active"}')">${u.status === "blocked" ? "Unblock" : "Block"}</button>
+              </td>
+            </tr>
+          `);
+        });
+        document.getElementById("usersBody").innerHTML = rows.join("") || `<tr><td colspan="5">No users</td></tr>`;
+      }, () => {}));
+
+      getDoc(doc(db, "settings", "config")).then((snap) => {
+        if (!snap.exists()) return;
+        const c = snap.data();
+        if (c.upiId) document.getElementById("cfgUpi").value = c.upiId;
+        if (c.minDeposit) document.getElementById("cfgMinDep").value = c.minDeposit;
+        if (c.payoutRate) document.getElementById("cfgPayout").value = c.payoutRate;
+      }).catch(() => {});
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("adminLoginView").classList.add("hidden");
+        document.getElementById("adminDashboard").classList.remove("hidden");
+        document.getElementById("admUserInfo").textContent = `Signed in: ${user.email}`;
+        startListeners();
+      } else {
+        document.getElementById("adminDashboard").classList.add("hidden");
+        document.getElementById("adminLoginView").classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
