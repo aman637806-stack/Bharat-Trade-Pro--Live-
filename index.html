@@ -437,16 +437,16 @@
         <div class="card solo-card">
           <h2>Deposit Funds</h2>
           <p style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
-            इस पेज में आते ही या राशि चुनते ही आपके फ़ोन में मौजूद किसी भी UPI ऐप से पेमेंट करने का विकल्प खुल जाएगा।
+            मिनिमम डिपॉजिट: <strong style="color:var(--green);">₹2,000</strong>। इस पेज में आते ही या राशि चुनते ही आपके फ़ोन में मौजूद किसी भी UPI ऐप से पेमेंट करने का विकल्प खुल जाएगा।
           </p>
 
-          <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 6px;">Amount (₹)</label>
-          <input id="depositAmount" class="input" type="number" min="100" step="100" value="500" />
+          <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 6px;">Amount (₹) — Min ₹2,000</label>
+          <input id="depositAmount" class="input" type="number" min="2000" step="100" value="2000" />
           <div class="quick-row">
-            <button type="button" class="chip active" onclick="setDepositAmt(500)">₹500</button>
-            <button type="button" class="chip" onclick="setDepositAmt(1000)">₹1,000</button>
+            <button type="button" class="chip active" onclick="setDepositAmt(2000)">₹2,000</button>
             <button type="button" class="chip" onclick="setDepositAmt(5000)">₹5,000</button>
             <button type="button" class="chip" onclick="setDepositAmt(10000)">₹10K</button>
+            <button type="button" class="chip" onclick="setDepositAmt(20000)">₹20K</button>
           </div>
 
           <div style="margin-top:12px; display:flex; align-items:center; gap:8px;">
@@ -477,7 +477,7 @@
           <input id="utrInput" class="input" type="text" placeholder="Enter 12-digit UTR after payment" />
 
           <button class="btn-deposit" style="width:100%; margin-top:12px;" onclick="submitDeposit()">
-            Confirm & Add Funds to Wallet
+            Confirm & Add Funds to Wallet (Min ₹2,000)
           </button>
         </div>
       </section>
@@ -541,8 +541,9 @@
   <script>
     const UPI_ID = "meena12184@ptaxis";
     const PAYEE_NAME = "BharatTrade Pro";
-    const USERS_DB_KEY = "bt_pro_users_db_v3";
-    const ACTIVE_SESSION_KEY = "bt_pro_active_uid_v3";
+    const MIN_DEPOSIT = 2000;
+    const USERS_DB_KEY = "bt_pro_users_db_v5";
+    const ACTIVE_SESSION_KEY = "bt_pro_active_uid_v5";
     let hasAutoTriggeredOnPageOpen = false;
     let authMode = "register";
 
@@ -764,21 +765,22 @@
 
     // GENERIC UPI CHOOSER
     function buildUpiUrl(amount) {
-      const amt = Math.max(1, Number(amount) || 100);
+      const amt = Math.max(MIN_DEPOSIT, Number(amount) || MIN_DEPOSIT);
       const txnRef = "BT" + Date.now();
       return `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&tr=${encodeURIComponent(txnRef)}&am=${encodeURIComponent(amt.toFixed(2))}&cu=INR`;
     }
 
     function launchAnyUpiApp() {
-      const amt = Number(document.getElementById("depositAmount").value) || 100;
+      const amt = Math.max(MIN_DEPOSIT, Number(document.getElementById("depositAmount").value) || MIN_DEPOSIT);
       window.location.href = buildUpiUrl(amt);
       showToast(`Opening UPI apps for ₹${amt}...`);
     }
 
     function setDepositAmt(v) {
-      document.getElementById("depositAmount").value = v;
+      const safeAmt = Math.max(MIN_DEPOSIT, Number(v) || MIN_DEPOSIT);
+      document.getElementById("depositAmount").value = safeAmt;
       document.querySelectorAll("#page-deposit .chip").forEach(c => {
-        c.classList.toggle("active", Number(c.textContent.replace(/[^\d]/g, "")) === v || (v === 10000 && c.textContent === "10K"));
+        c.classList.toggle("active", Number(c.textContent.replace(/[^\d]/g, "")) === safeAmt || (safeAmt === 10000 && c.textContent === "10K") || (safeAmt === 20000 && c.textContent === "20K"));
       });
       if (document.getElementById("autoOpenUpi")?.checked) {
         launchAnyUpiApp();
@@ -807,7 +809,7 @@
     function submitDeposit() {
       if (!state.currentUser) return;
       const amt = Number(document.getElementById("depositAmount").value);
-      if (!amt || amt < 100) return showToast("Minimum deposit is ₹100");
+      if (!amt || amt < MIN_DEPOSIT) return showToast(`Minimum deposit is ₹${MIN_DEPOSIT.toLocaleString("en-IN")}`);
       const utr = document.getElementById("utrInput").value.trim() || "UPI-INSTANT";
       state.currentUser.balance += amt;
       addLog("Deposit", `UPI (${UPI_ID}) • ${utr}`, `+${formatINR(amt)}`, "Success");
