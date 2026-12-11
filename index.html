@@ -26,9 +26,73 @@
       background: radial-gradient(circle at 15% 0%, #0f1b33 0%, var(--bg) 52%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 84px;
       overflow-x: hidden;
     }
+
+    button { cursor: pointer; border: none; border-radius: 9px; font-weight: 700; transition: 0.15s; }
+    button:hover { filter: brightness(1.08); }
+
+    .input {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      padding: 11px 13px; border-radius: 10px; font-size: 0.94rem;
+    }
+    .input:focus { outline: none; border-color: var(--blue); }
+
+    /* FULL-SCREEN APP ENTRY (REGISTER FIRST -> LOGIN) */
+    .auth-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .auth-screen.hidden { display: none; }
+
+    .auth-card {
+      width: 100%; max-width: 420px;
+      background: linear-gradient(180deg, rgba(18, 27, 46, 0.96) 0%, rgba(12, 18, 32, 0.99) 100%);
+      border: 1px solid var(--border); border-radius: 20px; padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .app-badge {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 0.76rem; font-weight: 700;
+      color: var(--green); background: var(--green-bg); border: 1px solid rgba(22,199,132,0.3);
+      padding: 5px 11px; border-radius: 999px; margin-bottom: 10px;
+    }
+
+    .auth-logo { font-size: 1.45rem; font-weight: 800; color: var(--green); margin-bottom: 4px; }
+    .auth-logo span { color: var(--text); }
+    .auth-sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 16px; }
+
+    .auth-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--bg); padding: 5px; border-radius: 11px; border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .auth-tab {
+      background: transparent; color: var(--muted); padding: 9px; border-radius: 8px; font-size: 0.88rem;
+    }
+    .auth-tab.active { background: var(--panel-2); color: var(--text); box-shadow: 0 2px 10px rgba(0,0,0,0.35); }
+
+    .field-label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 5px; }
+    .auth-alert {
+      display: none; padding: 10px 12px; border-radius: 9px; font-size: 0.82rem; margin-bottom: 12px;
+      background: var(--red-bg); color: #fda4af; border: 1px solid rgba(234, 57, 67, 0.4);
+    }
+    .auth-alert.info {
+      background: rgba(59, 130, 246, 0.14); color: #93c5fd; border-color: rgba(59, 130, 246, 0.4);
+    }
+    .auth-alert.show { display: block; }
+
+    .btn-primary-full {
+      width: 100%; padding: 13px; font-size: 0.96rem; margin-top: 14px;
+      background: linear-gradient(135deg, #16c784, #0ea56b); color: #041e13;
+    }
+    .btn-primary-full.login-mode {
+      background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff;
+    }
+
+    /* MAIN APP SHELL (ONLY VISIBLE AFTER LOGIN) */
+    .app-shell { display: none; padding-bottom: 84px; }
+    .app-shell.active { display: block; }
 
     header {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
@@ -63,17 +127,18 @@
     }
     .wallet-box strong { color: var(--green); font-variant-numeric: tabular-nums; }
 
-    button { cursor: pointer; border: none; border-radius: 8px; font-weight: 700; transition: 0.15s; }
-    button:hover { filter: brightness(1.08); }
+    .user-chip {
+      background: var(--panel-2); border: 1px solid var(--border); padding: 7px 11px;
+      border-radius: 9px; font-size: 0.82rem; color: var(--text); font-weight: 700;
+    }
 
     .btn-deposit { background: linear-gradient(135deg, #16c784, #0ea56b); color: #041e13; padding: 8px 13px; font-size: 0.84rem; }
     .btn-withdraw { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); padding: 8px 13px; font-size: 0.84rem; }
-    .btn-auth { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; padding: 8px 13px; font-size: 0.84rem; }
+    .btn-logout { background: rgba(234, 57, 67, 0.16); color: #fda4af; border: 1px solid rgba(234, 57, 67, 0.35); padding: 8px 12px; font-size: 0.82rem; }
     .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 7px 11px; font-size: 0.8rem; }
 
     .container { max-width: 1380px; margin: 16px auto; padding: 0 12px; }
 
-    /* Single active page at a time */
     .page { display: none; }
     .page.active { display: block; }
 
@@ -116,11 +181,6 @@
     canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 
     .order-panel label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 5px; }
-    .input {
-      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      padding: 10px 12px; border-radius: 9px; font-size: 0.92rem;
-    }
-    .input:focus { outline: none; border-color: var(--blue); }
 
     .quick-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 7px; }
     .chip { background: var(--bg); color: var(--muted); border: 1px solid var(--border); padding: 7px 4px; font-size: 0.78rem; }
@@ -158,14 +218,6 @@
     th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.74); display: none;
-      align-items: center; justify-content: center; z-index: 60; padding: 14px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 430px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-
     .bottom-nav {
       display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
       background: rgba(12, 18, 32, 0.96); backdrop-filter: blur(10px);
@@ -185,235 +237,239 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand-row">
-      <div class="logo">Bharat<span>Trade</span> Pro</div>
-      <div id="liveBadge" class="live-pill" title="Click to force reconnect">
-        <span class="dot"></span>
-        <span id="liveStatusText">LIVE MARKET</span>
-      </div>
-      <div class="nav-tabs">
-        <button class="nav-btn active" data-page="page-trade">1. Graph & Trade</button>
-        <button class="nav-btn" data-page="page-deposit">2. Deposit</button>
-        <button class="nav-btn" data-page="page-withdraw">3. Withdraw</button>
-        <button class="nav-btn" data-page="page-history">4. History</button>
-      </div>
-    </div>
 
-    <div class="header-right">
-      <div class="wallet-box">Balance: <strong id="headerBalance">₹1,00,000.00</strong></div>
-      <button class="btn-deposit" onclick="openPage('page-deposit', true)">+ Deposit</button>
-      <button class="btn-withdraw" onclick="openPage('page-withdraw')">Withdraw</button>
-      <button id="authBtn" class="btn-auth" onclick="openAuthModal()">Login / Register</button>
-    </div>
-  </header>
+  <!-- STEP 1: APP ENTRY GATE (REGISTER FIRST -> THEN LOGIN) -->
+  <section id="authGate" class="auth-screen">
+    <div class="auth-card">
+      <div class="app-badge">● LIVE TRADING APPLICATION</div>
+      <div class="auth-logo">Bharat<span>Trade</span> Pro</div>
+      <p class="auth-sub" id="authSubtitle">नया खाता बनाएं — एक बार ID बनने के बाद उसी ID से Login करें।</p>
 
-  <main class="container">
-    <!-- PAGE 1: ONLY GRAPH & TRADE -->
-    <section id="page-trade" class="page active">
-      <div class="trade-grid">
-        <div class="card">
-          <div class="asset-bar">
-            <div class="asset-pills" id="assetPills"></div>
-            <div class="price-readout">
-              <div id="livePrice" class="live-price">--</div>
-              <div id="priceChange" class="price-change up">0.00%</div>
-            </div>
-          </div>
-
-          <div class="chart-controls">
-            <div class="tf-group">
-              <button class="tf-btn active" data-tf="1m">1m</button>
-              <button class="tf-btn" data-tf="5m">5m</button>
-              <button class="tf-btn" data-tf="15m">15m</button>
-              <button class="tf-btn active" id="emaToggleBtn" onclick="toggleEma()">EMA (9)</button>
-              <button class="tf-btn active" id="modeToggleBtn" onclick="toggleChartMode()">Candles</button>
-            </div>
-            <div class="feed-meta" id="feedMeta">Connecting to real-time market feed...</div>
-          </div>
-
-          <div class="chart-wrap">
-            <canvas id="chartCanvas"></canvas>
-          </div>
-        </div>
-
-        <div class="card order-panel">
-          <h3>UP / DOWN Trade</h3>
-          <p style="font-size:0.78rem; color:var(--muted); margin-top:3px;">Payout: <strong style="color:var(--green);">85% Profit</strong> on expiry</p>
-
-          <label>Investment Amount (₹)</label>
-          <input id="tradeAmount" class="input" type="number" min="50" step="50" value="1000" />
-          <div class="quick-row">
-            <button type="button" class="chip" onclick="setTradeAmt(500)">₹500</button>
-            <button type="button" class="chip active" onclick="setTradeAmt(1000)">₹1,000</button>
-            <button type="button" class="chip" onclick="setTradeAmt(5000)">₹5,000</button>
-            <button type="button" class="chip" onclick="setTradeAmt(10000)">₹10K</button>
-          </div>
-
-          <label>Expiry Time</label>
-          <div class="quick-row" style="grid-template-columns: repeat(3, 1fr);">
-            <button type="button" class="chip expiry-chip active" data-sec="15">15s</button>
-            <button type="button" class="chip expiry-chip" data-sec="30">30s</button>
-            <button type="button" class="chip expiry-chip" data-sec="60">60s</button>
-          </div>
-
-          <div class="trade-actions">
-            <button class="btn-up" onclick="placeTrade('UP')">▲ UP (Higher)</button>
-            <button class="btn-down" onclick="placeTrade('DOWN')">▼ DOWN (Lower)</button>
-          </div>
-
-          <div class="active-trades">
-            <div style="font-size:0.84rem; font-weight:700; color:var(--muted);">Active Positions (<span id="activeCount">0</span>)</div>
-            <div id="activeTradesList"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PAGE 2: ONLY DEPOSIT -->
-    <section id="page-deposit" class="page">
-      <div class="card solo-card">
-        <h2>Deposit Funds (Only Deposit)</h2>
-        <p style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
-          इस पेज में आते ही या राशि चुनते ही आपके फ़ोन में मौजूद किसी भी UPI ऐप से पेमेंट करने का विकल्प खुल जाएगा।
-        </p>
-
-        <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 6px;">Amount (₹)</label>
-        <input id="depositAmount" class="input" type="number" min="100" step="100" value="1000" />
-        <div class="quick-row">
-          <button type="button" class="chip" onclick="setDepositAmt(500)">₹500</button>
-          <button type="button" class="chip active" onclick="setDepositAmt(1000)">₹1,000</button>
-          <button type="button" class="chip" onclick="setDepositAmt(5000)">₹5,000</button>
-          <button type="button" class="chip" onclick="setDepositAmt(10000)">₹10K</button>
-        </div>
-
-        <div style="margin-top:12px; display:flex; align-items:center; gap:8px;">
-          <input id="autoOpenUpi" type="checkbox" checked />
-          <label for="autoOpenUpi" style="font-size:0.82rem; color:var(--text);">डिपॉजिट पेज खोलने या राशि चुनने पर अपने आप UPI ऐप चुनने का विकल्प खोलें</label>
-        </div>
-
-        <div class="upi-box">
-          <div class="qr-frame">
-            <img id="qrImg" src="https://i.ibb.co/Xr5GnbfW/IMG-20261211-WA0010.jpg" alt="UPI QR Code" onerror="this.style.display='none'; document.getElementById('qrFallback').style.display='block';" />
-            <div id="qrFallback" style="display:none; color:#111; font-size:0.72rem; text-align:center; font-weight:700;">
-              QR: meena12184@ptaxis
-            </div>
-          </div>
-          <div style="flex:1; min-width:210px;">
-            <div style="font-size:0.78rem; color:var(--muted);">Receiver UPI ID</div>
-            <div class="upi-id-row">
-              <span id="upiDisplay" class="upi-code">meena12184@ptaxis</span>
-              <button type="button" class="btn-ghost" onclick="copyUpi()">Copy</button>
-            </div>
-            <button type="button" class="btn-upi-chooser" onclick="launchAnyUpiApp()">
-              Pay via Any UPI App (GPay / PhonePe / Paytm)
-            </button>
-          </div>
-        </div>
-
-        <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 5px;">UTR / Reference Number (Optional)</label>
-        <input id="utrInput" class="input" type="text" placeholder="Enter 12-digit UTR after payment" />
-
-        <button class="btn-deposit" style="width:100%; margin-top:12px; padding:12px;" onclick="submitDeposit()">
-          Confirm & Add Funds to Wallet
-        </button>
-      </div>
-    </section>
-
-    <!-- PAGE 3: ONLY WITHDRAW -->
-    <section id="page-withdraw" class="page">
-      <div class="card solo-card">
-        <h2>Withdraw Funds (Only Withdraw)</h2>
-        <p style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
-          Available Balance: <strong id="wdAvailBal" style="color:var(--green);">₹1,00,000.00</strong>
-        </p>
-
-        <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 5px;">Withdrawal Amount (₹)</label>
-        <input id="withdrawAmount" class="input" type="number" min="100" step="100" value="500" />
-
-        <label style="display:block; font-size:0.8rem; color:var(--muted); margin:10px 0 5px;">Destination UPI ID or Bank Details</label>
-        <input id="withdrawDest" class="input" type="text" placeholder="e.g. yourname@ybl or Acc No + IFSC" />
-
-        <button class="btn-withdraw" style="width:100%; margin-top:12px; padding:12px; background:var(--amber); color:#181002;" onclick="submitWithdraw()">
-          Request Withdrawal
-        </button>
-      </div>
-    </section>
-
-    <!-- PAGE 4: ONLY HISTORY -->
-    <section id="page-history" class="page">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h2>Transaction & Trade History (Only History)</h2>
-          <button class="btn-ghost" onclick="clearHistory()">Clear Log</button>
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Time</th>
-                <th>Type</th>
-                <th>Details</th>
-                <th>Amount</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="historyBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- AUTH MODAL -->
-  <div id="authModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="authTitle">Login to BharatTrade Pro</h3>
-        <button class="btn-ghost" onclick="closeAuthModal()">✕</button>
+      <div class="auth-switch">
+        <button type="button" id="tabRegister" class="auth-tab active" onclick="switchAuthTab('register')">Register</button>
+        <button type="button" id="tabLogin" class="auth-tab" onclick="switchAuthTab('login')">Login</button>
       </div>
 
-      <div class="nav-tabs" style="margin-bottom:12px;">
-        <button type="button" id="tabLogin" class="nav-btn active" style="flex:1;" onclick="setAuthMode('login')">Login</button>
-        <button type="button" id="tabRegister" class="nav-btn" style="flex:1;" onclick="setAuthMode('register')">Register</button>
-      </div>
+      <div id="authAlert" class="auth-alert"></div>
 
-      <form id="authForm" onsubmit="handleAuthSubmit(event)">
-        <div id="regFields" style="display:none;">
-          <label style="display:block; font-size:0.8rem; color:var(--muted); margin-bottom:4px;">Full Name</label>
-          <input id="authName" class="input" type="text" placeholder="Enter your full name" style="margin-bottom:10px;" />
+      <form id="authForm" onsubmit="submitAppAuth(event)">
+        <div id="nameWrapper">
+          <label class="field-label">Full Name (पूरा नाम)</label>
+          <input id="inpName" class="input" type="text" placeholder="अपना पूरा नाम लिखें" />
         </div>
 
-        <label style="display:block; font-size:0.8rem; color:var(--muted); margin-bottom:4px;">Mobile / Email</label>
-        <input id="authId" class="input" type="text" required placeholder="+91 98765 43210 or email" style="margin-bottom:10px;" />
+        <label class="field-label">Mobile Number या Email ID (Unique ID)</label>
+        <input id="inpUserId" class="input" type="text" required placeholder="उदा. 9876543210 या name@gmail.com" />
 
-        <label style="display:block; font-size:0.8rem; color:var(--muted); margin-bottom:4px;">Password</label>
-        <input id="authPass" class="input" type="password" required placeholder="Enter password" style="margin-bottom:12px;" />
+        <label class="field-label">Password (पासवर्ड)</label>
+        <input id="inpPass" class="input" type="password" required minlength="4" placeholder="कम से कम 4 अक्षर/अंक" />
 
-        <button type="submit" class="btn-auth" style="width:100%; padding:11px;" id="authSubmitBtn">Sign In</button>
+        <button type="submit" id="authSubmitBtn" class="btn-primary-full">Create Account & Continue</button>
       </form>
-
-      <div id="loggedInBox" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
-        <p style="font-size:0.85rem; margin-bottom:8px;">Signed in as: <strong id="currentUserLabel"></strong></p>
-        <button class="btn-ghost" style="width:100%;" onclick="logoutUser()">Logout</button>
-      </div>
     </div>
-  </div>
+  </section>
 
-  <!-- MOBILE BOTTOM NAV -->
-  <nav class="bottom-nav">
-    <button class="bnav-btn active" data-page="page-trade">1. Trade</button>
-    <button class="bnav-btn" data-page="page-deposit">2. Deposit</button>
-    <button class="bnav-btn" data-page="page-withdraw">3. Withdraw</button>
-    <button class="bnav-btn" data-page="page-history">4. History</button>
-  </nav>
+  <!-- STEP 2: MAIN APPLICATION (NO REGISTER/LOGIN OPTIONS INSIDE) -->
+  <div id="appShell" class="app-shell">
+    <header>
+      <div class="brand-row">
+        <div class="logo">Bharat<span>Trade</span> Pro</div>
+        <div id="liveBadge" class="live-pill" title="Click to force reconnect">
+          <span class="dot"></span>
+          <span id="liveStatusText">LIVE MARKET</span>
+        </div>
+        <div class="nav-tabs">
+          <button class="nav-btn active" data-page="page-trade">1. Graph & Trade</button>
+          <button class="nav-btn" data-page="page-deposit">2. Deposit</button>
+          <button class="nav-btn" data-page="page-withdraw">3. Withdraw</button>
+          <button class="nav-btn" data-page="page-history">4. History</button>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="wallet-box">Balance: <strong id="headerBalance">₹0.00</strong></div>
+        <button class="btn-deposit" onclick="openPage('page-deposit', true)">+ Deposit</button>
+        <button class="btn-withdraw" onclick="openPage('page-withdraw')">Withdraw</button>
+        <span class="user-chip" id="headerUserName">Trader</span>
+        <button class="btn-logout" onclick="logoutApp()">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- PAGE 1: ONLY GRAPH & TRADE -->
+      <section id="page-trade" class="page active">
+        <div class="trade-grid">
+          <div class="card">
+            <div class="asset-bar">
+              <div class="asset-pills" id="assetPills"></div>
+              <div class="price-readout">
+                <div id="livePrice" class="live-price">--</div>
+                <div id="priceChange" class="price-change up">0.00%</div>
+              </div>
+            </div>
+
+            <div class="chart-controls">
+              <div class="tf-group">
+                <button class="tf-btn active" data-tf="1m">1m</button>
+                <button class="tf-btn" data-tf="5m">5m</button>
+                <button class="tf-btn" data-tf="15m">15m</button>
+                <button class="tf-btn active" id="emaToggleBtn" onclick="toggleEma()">EMA (9)</button>
+                <button class="tf-btn active" id="modeToggleBtn" onclick="toggleChartMode()">Candles</button>
+              </div>
+              <div class="feed-meta" id="feedMeta">Connecting to real-time market feed...</div>
+            </div>
+
+            <div class="chart-wrap">
+              <canvas id="chartCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="card order-panel">
+            <h3>UP / DOWN Trade</h3>
+            <p style="font-size:0.78rem; color:var(--muted); margin-top:3px;">Payout: <strong style="color:var(--green);">85% Profit</strong> on expiry</p>
+
+            <label>Investment Amount (₹)</label>
+            <input id="tradeAmount" class="input" type="number" min="50" step="50" value="1000" />
+            <div class="quick-row">
+              <button type="button" class="chip" onclick="setTradeAmt(500)">₹500</button>
+              <button type="button" class="chip active" onclick="setTradeAmt(1000)">₹1,000</button>
+              <button type="button" class="chip" onclick="setTradeAmt(5000)">₹5,000</button>
+              <button type="button" class="chip" onclick="setTradeAmt(10000)">₹10K</button>
+            </div>
+
+            <label>Expiry Time</label>
+            <div class="quick-row" style="grid-template-columns: repeat(3, 1fr);">
+              <button type="button" class="chip expiry-chip active" data-sec="15">15s</button>
+              <button type="button" class="chip expiry-chip" data-sec="30">30s</button>
+              <button type="button" class="chip expiry-chip" data-sec="60">60s</button>
+            </div>
+
+            <div class="trade-actions">
+              <button class="btn-up" onclick="placeTrade('UP')">▲ UP (Higher)</button>
+              <button class="btn-down" onclick="placeTrade('DOWN')">▼ DOWN (Lower)</button>
+            </div>
+
+            <div class="active-trades">
+              <div style="font-size:0.84rem; font-weight:700; color:var(--muted);">Active Positions (<span id="activeCount">0</span>)</div>
+              <div id="activeTradesList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: ONLY DEPOSIT -->
+      <section id="page-deposit" class="page">
+        <div class="card solo-card">
+          <h2>Deposit Funds</h2>
+          <p style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
+            इस पेज में आते ही या राशि चुनते ही आपके फ़ोन में मौजूद किसी भी UPI ऐप से पेमेंट करने का विकल्प खुल जाएगा।
+          </p>
+
+          <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 6px;">Amount (₹)</label>
+          <input id="depositAmount" class="input" type="number" min="100" step="100" value="1000" />
+          <div class="quick-row">
+            <button type="button" class="chip" onclick="setDepositAmt(500)">₹500</button>
+            <button type="button" class="chip active" onclick="setDepositAmt(1000)">₹1,000</button>
+            <button type="button" class="chip" onclick="setDepositAmt(5000)">₹5,000</button>
+            <button type="button" class="chip" onclick="setDepositAmt(10000)">₹10K</button>
+          </div>
+
+          <div style="margin-top:12px; display:flex; align-items:center; gap:8px;">
+            <input id="autoOpenUpi" type="checkbox" checked />
+            <label for="autoOpenUpi" style="font-size:0.82rem; color:var(--text);">डिपॉजिट पेज खोलने या राशि चुनने पर अपने आप UPI ऐप चुनने का विकल्प खोलें</label>
+          </div>
+
+          <div class="upi-box">
+            <div class="qr-frame">
+              <img id="qrImg" src="https://i.ibb.co/Xr5GnbfW/IMG-20261211-WA0010.jpg" alt="UPI QR Code" onerror="this.style.display='none'; document.getElementById('qrFallback').style.display='block';" />
+              <div id="qrFallback" style="display:none; color:#111; font-size:0.72rem; text-align:center; font-weight:700;">
+                QR: meena12184@ptaxis
+              </div>
+            </div>
+            <div style="flex:1; min-width:210px;">
+              <div style="font-size:0.78rem; color:var(--muted);">Receiver UPI ID</div>
+              <div class="upi-id-row">
+                <span id="upiDisplay" class="upi-code">meena12184@ptaxis</span>
+                <button type="button" class="btn-ghost" onclick="copyUpi()">Copy</button>
+              </div>
+              <button type="button" class="btn-upi-chooser" onclick="launchAnyUpiApp()">
+                Pay via Any UPI App (GPay / PhonePe / Paytm)
+              </button>
+            </div>
+          </div>
+
+          <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 5px;">UTR / Reference Number (Optional)</label>
+          <input id="utrInput" class="input" type="text" placeholder="Enter 12-digit UTR after payment" />
+
+          <button class="btn-deposit" style="width:100%; margin-top:12px; padding:12px;" onclick="submitDeposit()">
+            Confirm & Add Funds to Wallet
+          </button>
+        </div>
+      </section>
+
+      <!-- PAGE 3: ONLY WITHDRAW -->
+      <section id="page-withdraw" class="page">
+        <div class="card solo-card">
+          <h2>Withdraw Funds</h2>
+          <p style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
+            Available Balance: <strong id="wdAvailBal" style="color:var(--green);">₹0.00</strong>
+          </p>
+
+          <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 5px;">Withdrawal Amount (₹)</label>
+          <input id="withdrawAmount" class="input" type="number" min="100" step="100" value="500" />
+
+          <label style="display:block; font-size:0.8rem; color:var(--muted); margin:10px 0 5px;">Destination UPI ID or Bank Details</label>
+          <input id="withdrawDest" class="input" type="text" placeholder="e.g. yourname@ybl or Acc No + IFSC" />
+
+          <button class="btn-withdraw" style="width:100%; margin-top:12px; padding:12px; background:var(--amber); color:#181002;" onclick="submitWithdraw()">
+            Request Withdrawal
+          </button>
+        </div>
+      </section>
+
+      <!-- PAGE 4: ONLY HISTORY -->
+      <section id="page-history" class="page">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h2>Transaction & Trade History</h2>
+            <button class="btn-ghost" onclick="clearHistory()">Clear Log</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Type</th>
+                  <th>Details</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="bnav-btn active" data-page="page-trade">1. Trade</button>
+      <button class="bnav-btn" data-page="page-deposit">2. Deposit</button>
+      <button class="bnav-btn" data-page="page-withdraw">3. Withdraw</button>
+      <button class="bnav-btn" data-page="page-history">4. History</button>
+    </nav>
+  </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
     const UPI_ID = "meena12184@ptaxis";
     const PAYEE_NAME = "BharatTrade Pro";
+    const USERS_DB_KEY = "bt_pro_users_db_v1";
+    const ACTIVE_SESSION_KEY = "bt_pro_active_uid_v1";
     let hasAutoTriggeredOnPageOpen = false;
+    let authMode = "register";
 
     const ASSETS = [
       { id: "BTCUSDT", label: "BTC/USDT", price: 96500, prev24: 95200 },
@@ -431,11 +487,9 @@
       showEma: true,
       chartMode: "candles",
       hoverPos: null,
-      balance: 100000,
-      user: null,
+      currentUser: null,
       candles: {},
       activeTrades: [],
-      history: [],
       ws: null,
       reconnectTimer: null,
       pollTimer: null,
@@ -461,41 +515,131 @@
       el._t = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem("bt_pro_v3", JSON.stringify({
-          balance: state.balance,
-          user: state.user,
-          history: state.history
-        }));
-      } catch (_) {}
+    function normalizeId(raw) {
+      return String(raw || "").trim().toLowerCase();
     }
 
-    function loadState() {
+    function getUsersDB() {
       try {
-        const raw = localStorage.getItem("bt_pro_v3");
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (typeof parsed.balance === "number") state.balance = parsed.balance;
-        if (parsed.user) state.user = parsed.user;
-        if (Array.isArray(parsed.history)) state.history = parsed.history;
-      } catch (_) {}
-    }
-
-    function renderWalletAndAuth() {
-      document.getElementById("headerBalance").textContent = formatINR(state.balance);
-      document.getElementById("wdAvailBal").textContent = formatINR(state.balance);
-      const authBtn = document.getElementById("authBtn");
-      const loggedBox = document.getElementById("loggedInBox");
-      const userLbl = document.getElementById("currentUserLabel");
-      if (state.user) {
-        authBtn.textContent = state.user.name || state.user.id;
-        loggedBox.style.display = "block";
-        userLbl.textContent = `${state.user.name || "Trader"} (${state.user.id})`;
-      } else {
-        authBtn.textContent = "Login / Register";
-        loggedBox.style.display = "none";
+        return JSON.parse(localStorage.getItem(USERS_DB_KEY) || "{}");
+      } catch (_) {
+        return {};
       }
+    }
+
+    function saveUsersDB(db) {
+      try {
+        localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
+      } catch (_) {}
+    }
+
+    function saveCurrentUserRecord() {
+      if (!state.currentUser) return;
+      const db = getUsersDB();
+      db[state.currentUser.uid] = state.currentUser;
+      saveUsersDB(db);
+    }
+
+    function showAuthAlert(msg, isInfo = false) {
+      const box = document.getElementById("authAlert");
+      box.textContent = msg;
+      box.className = "auth-alert show" + (isInfo ? " info" : "");
+    }
+
+    function hideAuthAlert() {
+      document.getElementById("authAlert").className = "auth-alert";
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const isReg = mode === "register";
+      document.getElementById("tabRegister").classList.toggle("active", isReg);
+      document.getElementById("tabLogin").classList.toggle("active", !isReg);
+      document.getElementById("nameWrapper").style.display = isReg ? "block" : "none";
+      document.getElementById("authSubtitle").textContent = isReg
+        ? "नया खाता बनाएं — एक बार ID बनने के बाद उसी ID से Login करें।"
+        : "अपनी रजिस्टर्ड ID और पासवर्ड डालकर एप्लीकेशन में प्रवेश करें।";
+      const btn = document.getElementById("authSubmitBtn");
+      btn.textContent = isReg ? "Create Account & Continue" : "Login to App";
+      btn.classList.toggle("login-mode", !isReg);
+    }
+
+    function enterApp(userObj) {
+      state.currentUser = userObj;
+      try { localStorage.setItem(ACTIVE_SESSION_KEY, userObj.uid); } catch (_) {}
+      document.getElementById("authGate").classList.add("hidden");
+      document.getElementById("appShell").classList.add("active");
+      document.getElementById("headerUserName").textContent = userObj.name;
+      renderWalletAndHistory();
+      openPage("page-trade", false);
+      connectMarketFeed();
+    }
+
+    function submitAppAuth(e) {
+      e.preventDefault();
+      hideAuthAlert();
+
+      const rawId = document.getElementById("inpUserId").value;
+      const uid = normalizeId(rawId);
+      const pass = document.getElementById("inpPass").value.trim();
+      const name = document.getElementById("inpName").value.trim();
+
+      if (!uid || pass.length < 4) {
+        return showAuthAlert("कृपया सही ID और कम से कम 4 अक्षर का पासवर्ड डालें।");
+      }
+
+      const db = getUsersDB();
+
+      if (authMode === "register") {
+        // BLOCK DUPLICATE ID REGISTRATION
+        if (db[uid]) {
+          switchAuthTab("login");
+          return showAuthAlert("यह ID पहले से बनी हुई है! अब आप इसी ID से दोबारा रजिस्टर नहीं कर सकते — कृपया नीचे Login करें।", true);
+        }
+        if (!name) {
+          return showAuthAlert("कृपया अपना पूरा नाम (Full Name) दर्ज करें।");
+        }
+        const newUser = {
+          uid,
+          displayId: rawId.trim(),
+          name,
+          password: pass,
+          balance: 100000,
+          history: []
+        };
+        db[uid] = newUser;
+        saveUsersDB(db);
+        showToast("Account created! Welcome " + name);
+        enterApp(newUser);
+      } else {
+        const existing = db[uid];
+        if (!existing) {
+          return showAuthAlert("यह ID अभी रजिस्टर नहीं है। पहले Register पर जाकर अपनी ID बनाएं।");
+        }
+        if (existing.password !== pass) {
+          return showAuthAlert("गलत पासवर्ड! कृपया सही पासवर्ड डालकर दोबारा Login करें।");
+        }
+        showToast("Welcome back, " + existing.name);
+        enterApp(existing);
+      }
+    }
+
+    function logoutApp() {
+      saveCurrentUserRecord();
+      state.currentUser = null;
+      state.activeTrades = [];
+      try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (_) {}
+      document.getElementById("inpPass").value = "";
+      document.getElementById("appShell").classList.remove("active");
+      document.getElementById("authGate").classList.remove("hidden");
+      switchAuthTab("login");
+      showAuthAlert("आप लॉगआउट हो चुके हैं। दोबारा अंदर जाने के लिए Login करें।", true);
+    }
+
+    function renderWalletAndHistory() {
+      if (!state.currentUser) return;
+      document.getElementById("headerBalance").textContent = formatINR(state.currentUser.balance);
+      document.getElementById("wdAvailBal").textContent = formatINR(state.currentUser.balance);
       renderHistory();
     }
 
@@ -523,40 +667,6 @@
     document.querySelectorAll(".nav-btn, .bnav-btn").forEach(btn => {
       btn.addEventListener("click", () => openPage(btn.dataset.page, true));
     });
-
-    // AUTH
-    function openAuthModal() { document.getElementById("authModal").classList.add("open"); }
-    function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
-
-    function setAuthMode(mode) {
-      const isReg = mode === "register";
-      document.getElementById("tabLogin").classList.toggle("active", !isReg);
-      document.getElementById("tabRegister").classList.toggle("active", isReg);
-      document.getElementById("regFields").style.display = isReg ? "block" : "none";
-      document.getElementById("authTitle").textContent = isReg ? "Create Account" : "Login to BharatTrade Pro";
-      document.getElementById("authSubmitBtn").textContent = isReg ? "Register & Login" : "Sign In";
-    }
-
-    function handleAuthSubmit(e) {
-      e.preventDefault();
-      const isReg = document.getElementById("tabRegister").classList.contains("active");
-      const id = document.getElementById("authId").value.trim();
-      const name = document.getElementById("authName").value.trim() || id.split("@")[0] || "Trader";
-      if (!id) return;
-      state.user = { id, name: isReg ? name : (state.user?.id === id ? state.user.name : name) };
-      saveState();
-      renderWalletAndAuth();
-      closeAuthModal();
-      showToast(`Welcome, ${state.user.name}`);
-    }
-
-    function logoutUser() {
-      state.user = null;
-      saveState();
-      renderWalletAndAuth();
-      closeAuthModal();
-      showToast("Logged out");
-    }
 
     // GENERIC UPI CHOOSER
     function buildUpiUrl(amount) {
@@ -587,54 +697,59 @@
     }
 
     function addLog(type, details, amount, status) {
-      state.history.unshift({
+      if (!state.currentUser) return;
+      state.currentUser.history.unshift({
         time: new Date().toLocaleTimeString("en-IN"),
         type,
         details,
         amount,
         status
       });
-      if (state.history.length > 100) state.history.pop();
-      saveState();
+      if (state.currentUser.history.length > 100) state.currentUser.history.pop();
+      saveCurrentUserRecord();
       renderHistory();
     }
 
     function submitDeposit() {
+      if (!state.currentUser) return;
       const amt = Number(document.getElementById("depositAmount").value);
       if (!amt || amt < 100) return showToast("Minimum deposit is ₹100");
       const utr = document.getElementById("utrInput").value.trim() || "UPI-INSTANT";
-      state.balance += amt;
+      state.currentUser.balance += amt;
       addLog("Deposit", `UPI (${UPI_ID}) • ${utr}`, `+${formatINR(amt)}`, "Success");
-      renderWalletAndAuth();
+      renderWalletAndHistory();
       document.getElementById("utrInput").value = "";
       showToast(`${formatINR(amt)} added to wallet`);
     }
 
     function submitWithdraw() {
+      if (!state.currentUser) return;
       const amt = Number(document.getElementById("withdrawAmount").value);
       const dest = document.getElementById("withdrawDest").value.trim();
       if (!amt || amt < 100) return showToast("Minimum withdrawal is ₹100");
-      if (amt > state.balance) return showToast("Insufficient wallet balance");
+      if (amt > state.currentUser.balance) return showToast("Insufficient wallet balance");
       if (!dest) return showToast("Enter UPI ID or Bank details");
-      state.balance -= amt;
+      state.currentUser.balance -= amt;
       addLog("Withdraw", `To ${dest}`, `-${formatINR(amt)}`, "Processing");
-      renderWalletAndAuth();
+      renderWalletAndHistory();
       showToast(`Withdrawal of ${formatINR(amt)} submitted`);
     }
 
     function clearHistory() {
-      state.history = [];
-      saveState();
+      if (!state.currentUser) return;
+      state.currentUser.history = [];
+      saveCurrentUserRecord();
       renderHistory();
     }
 
     function renderHistory() {
       const tbody = document.getElementById("historyBody");
-      if (!state.history.length) {
+      const list = state.currentUser?.history || [];
+      if (!list.length) {
         tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">No transactions yet.</td></tr>`;
         return;
       }
-      tbody.innerHTML = state.history.map(item => `
+      tbody.innerHTML = list.map(item => `
         <tr>
           <td>${item.time}</td>
           <td><strong>${item.type}</strong></td>
@@ -1049,11 +1164,13 @@
     });
 
     function placeTrade(dir) {
+      if (!state.currentUser) return;
       const amt = Number(document.getElementById("tradeAmount").value);
       if (!amt || amt < 50) return showToast("Minimum trade is ₹50");
-      if (amt > state.balance) return showToast("Insufficient balance");
+      if (amt > state.currentUser.balance) return showToast("Insufficient balance");
 
-      state.balance -= amt;
+      state.currentUser.balance -= amt;
+      saveCurrentUserRecord();
       const entry = state.asset.price;
       const trade = {
         id: Date.now() + Math.random(),
@@ -1065,12 +1182,13 @@
         expiresAt: Date.now() + state.expirySec * 1000
       };
       state.activeTrades.push(trade);
-      renderWalletAndAuth();
+      renderWalletAndHistory();
       renderActiveTrades();
       showToast(`${dir} trade opened @ ${formatPrice(entry)}`);
     }
 
     function tickActiveTrades() {
+      if (!state.currentUser) return;
       const now = Date.now();
       const remaining = [];
       let changed = false;
@@ -1083,7 +1201,7 @@
           const won = (t.dir === "UP" && exit > t.entry) || (t.dir === "DOWN" && exit < t.entry);
           if (won) {
             const payout = Math.round(t.amt * 1.85);
-            state.balance += payout;
+            state.currentUser.balance += payout;
             addLog("Trade WIN", `${t.label} ${t.dir} (${formatPrice(t.entry)} → ${formatPrice(exit)})`, `+${formatINR(payout - t.amt)}`, "Win");
           } else {
             addLog("Trade LOSS", `${t.label} ${t.dir} (${formatPrice(t.entry)} → ${formatPrice(exit)})`, `-${formatINR(t.amt)}`, "Loss");
@@ -1095,7 +1213,7 @@
 
       if (changed) {
         state.activeTrades = remaining;
-        renderWalletAndAuth();
+        renderWalletAndHistory();
       }
       renderActiveTrades();
     }
@@ -1123,14 +1241,24 @@
     }
 
     // INIT
-    loadState();
     renderAssetPills();
     updatePriceHeader();
-    renderWalletAndAuth();
     renderActiveTrades();
-    connectMarketFeed();
-    drawChart();
     setInterval(tickActiveTrades, 500);
+
+    (function bootSession() {
+      try {
+        const savedUid = localStorage.getItem(ACTIVE_SESSION_KEY);
+        const db = getUsersDB();
+        if (savedUid && db[savedUid]) {
+          enterApp(db[savedUid]);
+        } else {
+          switchAuthTab("register");
+        }
+      } catch (_) {
+        switchAuthTab("register");
+      }
+    })();
   </script>
 </body>
 </html>
