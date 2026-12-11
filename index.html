@@ -90,54 +90,119 @@
       background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff;
     }
 
-    /* MAIN APP SHELL (ONLY VISIBLE AFTER LOGIN) */
+    /* MAIN APP SHELL */
     .app-shell { display: none; padding-bottom: 84px; }
     .app-shell.active { display: block; }
 
     header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 11px 16px; background: rgba(12, 18, 32, 0.94); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40;
+      background: rgba(12, 18, 32, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 40;
+      padding: 8px 12px 10px;
     }
 
-    .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .logo { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.4px; color: var(--green); }
+    .top-meta-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .brand-left { display: flex; align-items: center; gap: 8px; }
+    .logo { font-size: 1.08rem; font-weight: 800; letter-spacing: 0.3px; color: var(--green); }
     .logo span { color: var(--text); }
 
     .live-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
-      border-radius: 999px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px;
+      border-radius: 999px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
       background: var(--green-bg); color: var(--green); border: 1px solid rgba(22,199,132,0.35);
     }
     .live-pill.reconnecting { background: rgba(245,158,11,0.16); color: var(--amber); border-color: rgba(245,158,11,0.35); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 1.4s infinite; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.4s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-    .nav-tabs { display: flex; gap: 5px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
-    .nav-btn {
-      background: transparent; color: var(--muted); border: none; padding: 6px 11px;
-      border-radius: 7px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
-    }
-    .nav-btn.active { background: var(--panel-2); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
-
-    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .wallet-box {
-      background: var(--bg); border: 1px solid var(--border); padding: 7px 12px;
-      border-radius: 9px; font-size: 0.85rem;
-    }
-    .wallet-box strong { color: var(--green); font-variant-numeric: tabular-nums; }
-
-    .user-chip {
-      background: var(--panel-2); border: 1px solid var(--border); padding: 7px 11px;
-      border-radius: 9px; font-size: 0.82rem; color: var(--text); font-weight: 700;
+    /* TINY TOP-RIGHT LOGOUT BUTTON */
+    .btn-logout-mini {
+      background: rgba(234, 57, 67, 0.14);
+      color: #fda4af;
+      border: 1px solid rgba(234, 57, 67, 0.35);
+      padding: 3px 8px;
+      font-size: 0.68rem;
+      border-radius: 6px;
+      line-height: 1.2;
+      flex-shrink: 0;
     }
 
-    .btn-deposit { background: linear-gradient(135deg, #16c784, #0ea56b); color: #041e13; padding: 8px 13px; font-size: 0.84rem; }
-    .btn-withdraw { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); padding: 8px 13px; font-size: 0.84rem; }
-    .btn-logout { background: rgba(234, 57, 67, 0.16); color: #fda4af; border: 1px solid rgba(234, 57, 67, 0.35); padding: 8px 12px; font-size: 0.82rem; }
-    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 7px 11px; font-size: 0.8rem; }
+    /* TOP 4 SECTION BOXES: 1. BALANCE | 2. NAME + USER ID | 3. DEPOSIT | 4. WITHDRAW */
+    .top-four-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      align-items: stretch;
+    }
+    @media (max-width: 680px) {
+      .top-four-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
 
-    .container { max-width: 1380px; margin: 16px auto; padding: 0 12px; }
+    .top-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: left;
+      cursor: pointer;
+      min-height: 46px;
+    }
+    .top-box.active {
+      border-color: var(--blue);
+      background: var(--panel-2);
+    }
+    .top-box-label {
+      font-size: 0.67rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      font-weight: 700;
+    }
+    .top-box-val {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .top-box-val.green { color: var(--green); font-variant-numeric: tabular-nums; }
+    .top-box-sub {
+      font-size: 0.7rem;
+      color: var(--cyan);
+      font-family: monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .top-box.deposit-box {
+      background: linear-gradient(135deg, rgba(22, 199, 132, 0.2), rgba(14, 165, 107, 0.14));
+      border-color: rgba(22, 199, 132, 0.45);
+      align-items: center;
+      text-align: center;
+    }
+    .top-box.deposit-box .top-box-val { color: var(--green); font-size: 0.92rem; }
+
+    .top-box.withdraw-box {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(217, 119, 6, 0.12));
+      border-color: rgba(245, 158, 11, 0.45);
+      align-items: center;
+      text-align: center;
+    }
+    .top-box.withdraw-box .top-box-val { color: var(--amber); font-size: 0.92rem; }
+
+    .container { max-width: 1380px; margin: 14px auto; padding: 0 12px; }
 
     .page { display: none; }
     .page.active { display: block; }
@@ -189,6 +254,9 @@
     .trade-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
     .btn-up { background: linear-gradient(135deg, #16c784, #0ea56b); color: #041e13; padding: 13px; font-size: 0.96rem; }
     .btn-down { background: linear-gradient(135deg, #ea3943, #c81e2b); color: #fff; padding: 13px; font-size: 0.96rem; }
+    .btn-deposit { background: linear-gradient(135deg, #16c784, #0ea56b); color: #041e13; padding: 12px; font-size: 0.9rem; }
+    .btn-withdraw { background: var(--amber); color: #181002; padding: 12px; font-size: 0.9rem; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 7px 11px; font-size: 0.8rem; }
 
     .active-trades { margin-top: 14px; }
     .trade-item {
@@ -219,13 +287,12 @@
     th { color: var(--muted); font-weight: 600; }
 
     .bottom-nav {
-      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
       background: rgba(12, 18, 32, 0.96); backdrop-filter: blur(10px);
       border-top: 1px solid var(--border); padding: 6px 8px;
-      grid-template-columns: repeat(4, 1fr); gap: 6px;
+      justify-content: space-around; gap: 6px;
     }
-    @media (max-width: 720px) { .bottom-nav { display: grid; } }
-    .bnav-btn { background: transparent; color: var(--muted); padding: 7px 4px; font-size: 0.78rem; }
+    .bnav-btn { flex: 1; background: transparent; color: var(--muted); padding: 8px 4px; font-size: 0.78rem; }
     .bnav-btn.active { background: var(--panel-2); color: var(--text); }
 
     .toast {
@@ -269,29 +336,40 @@
     </div>
   </section>
 
-  <!-- STEP 2: MAIN APPLICATION (NO REGISTER/LOGIN OPTIONS INSIDE) -->
+  <!-- STEP 2: MAIN APPLICATION -->
   <div id="appShell" class="app-shell">
     <header>
-      <div class="brand-row">
-        <div class="logo">Bharat<span>Trade</span> Pro</div>
-        <div id="liveBadge" class="live-pill" title="Click to force reconnect">
-          <span class="dot"></span>
-          <span id="liveStatusText">LIVE MARKET</span>
+      <div class="top-meta-bar">
+        <div class="brand-left">
+          <div class="logo">Bharat<span>Trade</span> Pro</div>
+          <div id="liveBadge" class="live-pill" title="Click to force reconnect">
+            <span class="dot"></span>
+            <span id="liveStatusText">LIVE MARKET</span>
+          </div>
         </div>
-        <div class="nav-tabs">
-          <button class="nav-btn active" data-page="page-trade">1. Graph & Trade</button>
-          <button class="nav-btn" data-page="page-deposit">2. Deposit</button>
-          <button class="nav-btn" data-page="page-withdraw">3. Withdraw</button>
-          <button class="nav-btn" data-page="page-history">4. History</button>
-        </div>
+        <!-- TINY TOP-RIGHT LOGOUT -->
+        <button class="btn-logout-mini" onclick="logoutApp()">Logout</button>
       </div>
 
-      <div class="header-right">
-        <div class="wallet-box">Balance: <strong id="headerBalance">₹0.00</strong></div>
-        <button class="btn-deposit" onclick="openPage('page-deposit', true)">+ Deposit</button>
-        <button class="btn-withdraw" onclick="openPage('page-withdraw')">Withdraw</button>
-        <span class="user-chip" id="headerUserName">Trader</span>
-        <button class="btn-logout" onclick="logoutApp()">Logout</button>
+      <!-- 4 HEADER SECTIONS: 1. BALANCE | 2. NAME + USER ID | 3. DEPOSIT | 4. WITHDRAW -->
+      <div class="top-four-grid">
+        <button type="button" class="top-box active" id="box-balance" onclick="openPage('page-trade')">
+          <span class="top-box-label">Balance</span>
+          <span class="top-box-val green" id="headerBalance">₹0.00</span>
+        </button>
+
+        <button type="button" class="top-box" id="box-profile" onclick="openPage('page-history')">
+          <span class="top-box-val" id="headerUserName">Customer</span>
+          <span class="top-box-sub" id="headerUserCode">ID: BT000000</span>
+        </button>
+
+        <button type="button" class="top-box deposit-box" id="box-deposit" onclick="openPage('page-deposit', true)">
+          <span class="top-box-val">+ Deposit</span>
+        </button>
+
+        <button type="button" class="top-box withdraw-box" id="box-withdraw" onclick="openPage('page-withdraw')">
+          <span class="top-box-val">Withdraw</span>
+        </button>
       </div>
     </header>
 
@@ -401,7 +479,7 @@
           <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 5px;">UTR / Reference Number (Optional)</label>
           <input id="utrInput" class="input" type="text" placeholder="Enter 12-digit UTR after payment" />
 
-          <button class="btn-deposit" style="width:100%; margin-top:12px; padding:12px;" onclick="submitDeposit()">
+          <button class="btn-deposit" style="width:100%; margin-top:12px;" onclick="submitDeposit()">
             Confirm & Add Funds to Wallet
           </button>
         </div>
@@ -421,7 +499,7 @@
           <label style="display:block; font-size:0.8rem; color:var(--muted); margin:10px 0 5px;">Destination UPI ID or Bank Details</label>
           <input id="withdrawDest" class="input" type="text" placeholder="e.g. yourname@ybl or Acc No + IFSC" />
 
-          <button class="btn-withdraw" style="width:100%; margin-top:12px; padding:12px; background:var(--amber); color:#181002;" onclick="submitWithdraw()">
+          <button class="btn-withdraw" style="width:100%; margin-top:12px;" onclick="submitWithdraw()">
             Request Withdrawal
           </button>
         </div>
@@ -452,12 +530,12 @@
       </section>
     </main>
 
-    <!-- MOBILE BOTTOM NAV -->
+    <!-- BOTTOM NAV -->
     <nav class="bottom-nav">
-      <button class="bnav-btn active" data-page="page-trade">1. Trade</button>
-      <button class="bnav-btn" data-page="page-deposit">2. Deposit</button>
-      <button class="bnav-btn" data-page="page-withdraw">3. Withdraw</button>
-      <button class="bnav-btn" data-page="page-history">4. History</button>
+      <button class="bnav-btn active" data-page="page-trade">Graph & Trade</button>
+      <button class="bnav-btn" data-page="page-deposit">Deposit</button>
+      <button class="bnav-btn" data-page="page-withdraw">Withdraw</button>
+      <button class="bnav-btn" data-page="page-history">History</button>
     </nav>
   </div>
 
@@ -466,8 +544,8 @@
   <script>
     const UPI_ID = "meena12184@ptaxis";
     const PAYEE_NAME = "BharatTrade Pro";
-    const USERS_DB_KEY = "bt_pro_users_db_v1";
-    const ACTIVE_SESSION_KEY = "bt_pro_active_uid_v1";
+    const USERS_DB_KEY = "bt_pro_users_db_v2";
+    const ACTIVE_SESSION_KEY = "bt_pro_active_uid_v2";
     let hasAutoTriggeredOnPageOpen = false;
     let authMode = "register";
 
@@ -519,6 +597,10 @@
       return String(raw || "").trim().toLowerCase();
     }
 
+    function generatePublicUserCode() {
+      return "BT" + Math.floor(100000 + Math.random() * 900000);
+    }
+
     function getUsersDB() {
       try {
         return JSON.parse(localStorage.getItem(USERS_DB_KEY) || "{}");
@@ -565,11 +647,18 @@
     }
 
     function enterApp(userObj) {
+      if (!userObj.publicCode) {
+        userObj.publicCode = generatePublicUserCode();
+      }
       state.currentUser = userObj;
+      saveCurrentUserRecord();
       try { localStorage.setItem(ACTIVE_SESSION_KEY, userObj.uid); } catch (_) {}
+
       document.getElementById("authGate").classList.add("hidden");
       document.getElementById("appShell").classList.add("active");
       document.getElementById("headerUserName").textContent = userObj.name;
+      document.getElementById("headerUserCode").textContent = `ID: ${userObj.publicCode}`;
+
       renderWalletAndHistory();
       openPage("page-trade", false);
       connectMarketFeed();
@@ -591,7 +680,6 @@
       const db = getUsersDB();
 
       if (authMode === "register") {
-        // BLOCK DUPLICATE ID REGISTRATION
         if (db[uid]) {
           switchAuthTab("login");
           return showAuthAlert("यह ID पहले से बनी हुई है! अब आप इसी ID से दोबारा रजिस्टर नहीं कर सकते — कृपया नीचे Login करें।", true);
@@ -601,6 +689,7 @@
         }
         const newUser = {
           uid,
+          publicCode: generatePublicUserCode(),
           displayId: rawId.trim(),
           name,
           password: pass,
@@ -647,9 +736,14 @@
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
       document.getElementById(pageId).classList.add("active");
 
-      document.querySelectorAll(".nav-btn, .bnav-btn").forEach(b => {
+      document.querySelectorAll(".bnav-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.page === pageId);
       });
+
+      document.getElementById("box-balance").classList.toggle("active", pageId === "page-trade");
+      document.getElementById("box-profile").classList.toggle("active", pageId === "page-history");
+      document.getElementById("box-deposit").classList.toggle("active", pageId === "page-deposit");
+      document.getElementById("box-withdraw").classList.toggle("active", pageId === "page-withdraw");
 
       window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -664,7 +758,7 @@
       }
     }
 
-    document.querySelectorAll(".nav-btn, .bnav-btn").forEach(btn => {
+    document.querySelectorAll(".bnav-btn").forEach(btn => {
       btn.addEventListener("click", () => openPage(btn.dataset.page, true));
     });
 
