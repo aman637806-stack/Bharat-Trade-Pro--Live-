@@ -31,6 +31,7 @@
 
     button { cursor: pointer; border: none; border-radius: 9px; font-weight: 700; transition: 0.15s; }
     button:hover { filter: brightness(1.08); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .input {
       width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
@@ -38,7 +39,6 @@
     }
     .input:focus { outline: none; border-color: var(--blue); }
 
-    /* FULL-SCREEN APP ENTRY (REGISTER FIRST -> THEN LOGIN) */
     .auth-screen {
       min-height: 100vh; display: flex; align-items: center; justify-content: center;
       padding: 18px;
@@ -90,7 +90,6 @@
       background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff;
     }
 
-    /* MAIN APP SHELL */
     .app-shell { display: none; padding-bottom: 84px; }
     .app-shell.active { display: block; }
 
@@ -303,7 +302,6 @@
 </head>
 <body>
 
-  <!-- STEP 1: APP ENTRY GATE (REGISTER FIRST -> THEN LOGIN) -->
   <section id="authGate" class="auth-screen">
     <div class="auth-card">
       <div class="app-badge">● LIVE TRADING APPLICATION</div>
@@ -327,14 +325,13 @@
         <input id="inpUserId" class="input" type="text" required placeholder="उदा. 9876543210 या name@gmail.com" />
 
         <label class="field-label">Password (पासवर्ड)</label>
-        <input id="inpPass" class="input" type="password" required minlength="4" placeholder="कम से कम 4 अक्षर/अंक" />
+        <input id="inpPass" class="input" type="password" required minlength="6" placeholder="कम से कम 6 अक्षर/अंक" />
 
         <button type="submit" id="authSubmitBtn" class="btn-primary-full">Create Account & Continue</button>
       </form>
     </div>
   </section>
 
-  <!-- STEP 2: MAIN APPLICATION -->
   <div id="appShell" class="app-shell">
     <header>
       <div class="top-meta-bar">
@@ -348,7 +345,6 @@
         <button class="btn-logout-mini" onclick="logoutApp()">Logout</button>
       </div>
 
-      <!-- 4 HEADER SECTIONS: 1. BALANCE | 2. NAME + USER ID | 3. DEPOSIT | 4. WITHDRAW -->
       <div class="top-four-grid">
         <button type="button" class="top-box active" id="box-balance" onclick="openPage('page-trade')">
           <span class="top-box-label">Balance</span>
@@ -371,7 +367,6 @@
     </header>
 
     <main class="container">
-      <!-- PAGE 1: ONLY GRAPH & TRADE -->
       <section id="page-trade" class="page active">
         <div class="trade-grid">
           <div class="card">
@@ -401,7 +396,7 @@
 
           <div class="card order-panel">
             <h3>UP / DOWN Trade</h3>
-            <p style="font-size:0.78rem; color:var(--muted); margin-top:3px;">Payout: <strong style="color:var(--green);">85% Profit</strong> on expiry</p>
+            <p style="font-size:0.78rem; color:var(--muted); margin-top:3px;">Payout: <strong id="payoutLabel" style="color:var(--green);">85% Profit</strong> on expiry</p>
 
             <label>Investment Amount (₹)</label>
             <input id="tradeAmount" class="input" type="number" min="50" step="50" value="100" />
@@ -432,12 +427,11 @@
         </div>
       </section>
 
-      <!-- PAGE 2: ONLY DEPOSIT -->
       <section id="page-deposit" class="page">
         <div class="card solo-card">
           <h2>Deposit Funds</h2>
           <p style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
-            मिनिमम डिपॉजिट: <strong style="color:var(--green);">₹2,000</strong>। इस पेज में आते ही या राशि चुनते ही आपके फ़ोन में मौजूद किसी भी UPI ऐप से पेमेंट करने का विकल्प खुल जाएगा।
+            मिनिमम डिपॉजिट: <strong id="minDepositText" style="color:var(--green);">₹2,000</strong>। पेमेंट के बाद UTR सबमिट करें — Admin approval के बाद बैलेंस वॉलेट में जुड़ जाएगा।
           </p>
 
           <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 6px;">Amount (₹) — Min ₹2,000</label>
@@ -473,16 +467,15 @@
             </div>
           </div>
 
-          <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 5px;">UTR / Reference Number (Optional)</label>
+          <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 5px;">UTR / Reference Number</label>
           <input id="utrInput" class="input" type="text" placeholder="Enter 12-digit UTR after payment" />
 
-          <button class="btn-deposit" style="width:100%; margin-top:12px;" onclick="submitDeposit()">
-            Confirm & Add Funds to Wallet (Min ₹2,000)
+          <button id="depositSubmitBtn" class="btn-deposit" style="width:100%; margin-top:12px;" onclick="submitDeposit()">
+            Submit Deposit Request (Min ₹2,000)
           </button>
         </div>
       </section>
 
-      <!-- PAGE 3: ONLY WITHDRAW -->
       <section id="page-withdraw" class="page">
         <div class="card solo-card">
           <h2>Withdraw Funds</h2>
@@ -496,13 +489,12 @@
           <label style="display:block; font-size:0.8rem; color:var(--muted); margin:10px 0 5px;">Destination UPI ID or Bank Details</label>
           <input id="withdrawDest" class="input" type="text" placeholder="e.g. yourname@ybl or Acc No + IFSC" />
 
-          <button class="btn-withdraw" style="width:100%; margin-top:12px;" onclick="submitWithdraw()">
+          <button id="withdrawSubmitBtn" class="btn-withdraw" style="width:100%; margin-top:12px;" onclick="submitWithdraw()">
             Request Withdrawal
           </button>
         </div>
       </section>
 
-      <!-- PAGE 4: ONLY HISTORY -->
       <section id="page-history" class="page">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -527,7 +519,6 @@
       </section>
     </main>
 
-    <!-- BOTTOM NAV -->
     <nav class="bottom-nav">
       <button class="bnav-btn active" data-page="page-trade">Graph & Trade</button>
       <button class="bnav-btn" data-page="page-deposit">Deposit</button>
@@ -538,14 +529,50 @@
 
   <div id="toast" class="toast"></div>
 
-  <script>
-    const UPI_ID = "meena12184@ptaxis";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      onSnapshot,
+      collection,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Firebase Web App Config (Project Settings > Your apps से अपनी apiKey भरें)
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "bharattrade-pro.firebaseapp.com",
+      projectId: "bharattrade-pro",
+      storageBucket: "bharattrade-pro.firebasestorage.app",
+      messagingSenderId: "460001361444",
+      appId: "1:460001361444:web:e62c38922b7169a57de2b1",
+      measurementId: "G-N8KYZHB7ZP"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let UPI_ID = "meena12184@ptaxis";
     const PAYEE_NAME = "BharatTrade Pro";
-    const MIN_DEPOSIT = 2000;
-    const USERS_DB_KEY = "bt_pro_users_db_v5";
-    const ACTIVE_SESSION_KEY = "bt_pro_active_uid_v5";
+    let MIN_DEPOSIT = 2000;
+    let PAYOUT_MULTIPLIER = 1.85;
+
     let hasAutoTriggeredOnPageOpen = false;
     let authMode = "register";
+    let unsubUserDoc = null;
 
     const ASSETS = [
       { id: "BTCUSDT", label: "BTC/USDT", price: 96500, prev24: 95200 },
@@ -591,33 +618,16 @@
       el._t = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
-    function normalizeId(raw) {
-      return String(raw || "").trim().toLowerCase();
+    function toAuthEmail(rawId) {
+      const clean = String(rawId || "").trim().toLowerCase();
+      if (!clean) return "";
+      if (clean.includes("@")) return clean;
+      const digitsOnly = clean.replace(/[^a-z0-9._-]/g, "");
+      return `${digitsOnly}@bharattrade.app`;
     }
 
     function generatePublicUserCode() {
       return "BT" + Math.floor(100000 + Math.random() * 900000);
-    }
-
-    function getUsersDB() {
-      try {
-        return JSON.parse(localStorage.getItem(USERS_DB_KEY) || "{}");
-      } catch (_) {
-        return {};
-      }
-    }
-
-    function saveUsersDB(db) {
-      try {
-        localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
-      } catch (_) {}
-    }
-
-    function saveCurrentUserRecord() {
-      if (!state.currentUser) return;
-      const db = getUsersDB();
-      db[state.currentUser.uid] = state.currentUser;
-      saveUsersDB(db);
     }
 
     function showAuthAlert(msg, isInfo = false) {
@@ -630,8 +640,9 @@
       document.getElementById("authAlert").className = "auth-alert";
     }
 
-    function switchAuthTab(mode) {
+    window.switchAuthTab = function(mode) {
       authMode = mode;
+      hideAuthAlert();
       const isReg = mode === "register";
       document.getElementById("tabRegister").classList.toggle("active", isReg);
       document.getElementById("tabLogin").classList.toggle("active", !isReg);
@@ -642,88 +653,164 @@
       const btn = document.getElementById("authSubmitBtn");
       btn.textContent = isReg ? "Create Account & Continue" : "Login to App";
       btn.classList.toggle("login-mode", !isReg);
+    };
+
+    function subscribeSettings() {
+      onSnapshot(doc(db, "settings", "config"), (snap) => {
+        if (!snap.exists()) return;
+        const cfg = snap.data();
+        if (cfg.upiId) {
+          UPI_ID = String(cfg.upiId).trim();
+          document.getElementById("upiDisplay").textContent = UPI_ID;
+          document.getElementById("qrFallback").textContent = `QR: ${UPI_ID}`;
+        }
+        if (Number(cfg.minDeposit) >= 100) {
+          MIN_DEPOSIT = Number(cfg.minDeposit);
+          document.getElementById("depositAmount").min = MIN_DEPOSIT;
+          document.getElementById("minDepositText").textContent = `₹${MIN_DEPOSIT.toLocaleString("en-IN")}`;
+          document.getElementById("depositSubmitBtn").textContent = `Submit Deposit Request (Min ₹${MIN_DEPOSIT.toLocaleString("en-IN")})`;
+        }
+        if (Number(cfg.payoutRate) > 1) {
+          PAYOUT_MULTIPLIER = Number(cfg.payoutRate);
+          const pct = Math.round((PAYOUT_MULTIPLIER - 1) * 100);
+          document.getElementById("payoutLabel").textContent = `${pct}% Profit`;
+        }
+      }, () => {});
     }
 
-    function enterApp(userObj) {
-      if (!userObj.publicCode) {
-        userObj.publicCode = generatePublicUserCode();
+    function attachUserListener(firebaseUser) {
+      if (unsubUserDoc) {
+        unsubUserDoc();
+        unsubUserDoc = null;
       }
-      if (typeof userObj.balance !== "number") {
-        userObj.balance = 0;
-      }
-      state.currentUser = userObj;
-      saveCurrentUserRecord();
-      try { localStorage.setItem(ACTIVE_SESSION_KEY, userObj.uid); } catch (_) {}
+      const userRef = doc(db, "users", firebaseUser.uid);
+      unsubUserDoc = onSnapshot(userRef, async (snap) => {
+        if (!snap.exists()) {
+          const fallbackUser = {
+            uid: firebaseUser.uid,
+            publicCode: generatePublicUserCode(),
+            displayId: firebaseUser.email || firebaseUser.uid,
+            name: firebaseUser.displayName || "Customer",
+            balance: 0,
+            status: "active",
+            history: []
+          };
+          await setDoc(userRef, {
+            ...fallbackUser,
+            createdAt: serverTimestamp()
+          }, { merge: true });
+          state.currentUser = fallbackUser;
+        } else {
+          const data = snap.data();
+          if (data.status === "blocked") {
+            showToast("आपका खाता ब्लॉक कर दिया गया है। सपोर्ट से संपर्क करें।");
+            await logoutApp();
+            return;
+          }
+          state.currentUser = {
+            uid: firebaseUser.uid,
+            publicCode: data.publicCode || generatePublicUserCode(),
+            displayId: data.displayId || firebaseUser.email || "",
+            name: data.name || "Customer",
+            balance: Number(data.balance || 0),
+            status: data.status || "active",
+            history: Array.isArray(data.history) ? data.history : []
+          };
+        }
 
-      document.getElementById("authGate").classList.add("hidden");
-      document.getElementById("appShell").classList.add("active");
-      document.getElementById("headerUserName").textContent = userObj.name;
-      document.getElementById("headerUserCode").textContent = `ID: ${userObj.publicCode}`;
-
-      renderWalletAndHistory();
-      openPage("page-trade", false);
-      connectMarketFeed();
+        document.getElementById("authGate").classList.add("hidden");
+        document.getElementById("appShell").classList.add("active");
+        document.getElementById("headerUserName").textContent = state.currentUser.name;
+        document.getElementById("headerUserCode").textContent = `ID: ${state.currentUser.publicCode}`;
+        renderWalletAndHistory();
+        connectMarketFeed();
+      }, (err) => {
+        showToast("Firestore sync error: " + err.message);
+      });
     }
 
-    function submitAppAuth(e) {
+    window.submitAppAuth = async function(e) {
       e.preventDefault();
       hideAuthAlert();
 
-      const rawId = document.getElementById("inpUserId").value;
-      const uid = normalizeId(rawId);
-      const pass = document.getElementById("inpPass").value.trim();
+      const rawId = document.getElementById("inpUserId").value.trim();
+      const email = toAuthEmail(rawId);
+      const pass = document.getElementById("inpPass").value;
       const name = document.getElementById("inpName").value.trim();
 
-      if (!uid || pass.length < 4) {
-        return showAuthAlert("कृपया सही ID और कम से कम 4 अक्षर का पासवर्ड डालें।");
+      if (!email || pass.length < 6) {
+        return showAuthAlert("कृपया सही ID और कम से कम 6 अक्षर का पासवर्ड डालें (Firebase के लिए min 6 chars ज़रूरी है)।");
       }
 
-      const db = getUsersDB();
+      const btn = document.getElementById("authSubmitBtn");
+      btn.disabled = true;
 
-      if (authMode === "register") {
-        if (db[uid]) {
+      try {
+        if (authMode === "register") {
+          if (!name) {
+            btn.disabled = false;
+            return showAuthAlert("कृपया अपना पूरा नाम (Full Name) दर्ज करें।");
+          }
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          const newUser = {
+            uid: cred.user.uid,
+            publicCode: generatePublicUserCode(),
+            displayId: rawId,
+            name,
+            balance: 0,
+            status: "active",
+            history: [],
+            createdAt: serverTimestamp()
+          };
+          await setDoc(doc(db, "users", cred.user.uid), newUser);
+          showToast("Account created with ₹0.00 balance. Welcome " + name);
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+          showToast("Welcome back!");
+        }
+      } catch (err) {
+        const code = err?.code || "";
+        if (code === "auth/email-already-in-use") {
           switchAuthTab("login");
-          return showAuthAlert("यह ID पहले से बनी हुई है! अब आप इसी ID से दोबारा रजिस्टर नहीं कर सकते — कृपया नीचे Login करें।", true);
+          showAuthAlert("यह ID पहले से बनी हुई है! कृपया Login करें।", true);
+        } else if (code === "auth/user-not-found" || code === "auth/invalid-credential") {
+          showAuthAlert("गलत ID या पासवर्ड! यदि नया खाता बनाना है तो Register चुनें।");
+        } else {
+          showAuthAlert(err.message || "Authentication failed.");
         }
-        if (!name) {
-          return showAuthAlert("कृपया अपना पूरा नाम (Full Name) दर्ज करें।");
-        }
-        const newUser = {
-          uid,
-          publicCode: generatePublicUserCode(),
-          displayId: rawId.trim(),
-          name,
-          password: pass,
-          balance: 0,
-          history: []
-        };
-        db[uid] = newUser;
-        saveUsersDB(db);
-        showToast("Account created with ₹0.00 balance. Welcome " + name);
-        enterApp(newUser);
-      } else {
-        const existing = db[uid];
-        if (!existing) {
-          return showAuthAlert("यह ID अभी रजिस्टर नहीं है। पहले Register पर जाकर अपनी ID बनाएं।");
-        }
-        if (existing.password !== pass) {
-          return showAuthAlert("गलत पासवर्ड! कृपया सही पासवर्ड डालकर दोबारा Login करें।");
-        }
-        showToast("Welcome back, " + existing.name);
-        enterApp(existing);
+      } finally {
+        btn.disabled = false;
       }
-    }
+    };
 
-    function logoutApp() {
-      saveCurrentUserRecord();
+    window.logoutApp = async function() {
+      if (unsubUserDoc) {
+        unsubUserDoc();
+        unsubUserDoc = null;
+      }
       state.currentUser = null;
       state.activeTrades = [];
-      try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (_) {}
+      try { await signOut(auth); } catch (_) {}
       document.getElementById("inpPass").value = "";
       document.getElementById("appShell").classList.remove("active");
       document.getElementById("authGate").classList.remove("hidden");
       switchAuthTab("login");
       showAuthAlert("आप लॉगआउट हो चुके हैं। दोबारा अंदर जाने के लिए Login करें।", true);
+    };
+
+    async function persistBalanceAndHistory(newBalance, newHistory) {
+      if (!state.currentUser) return;
+      state.currentUser.balance = Number(newBalance || 0);
+      state.currentUser.history = newHistory;
+      renderWalletAndHistory();
+      try {
+        await updateDoc(doc(db, "users", state.currentUser.uid), {
+          balance: state.currentUser.balance,
+          history: newHistory.slice(0, 100)
+        });
+      } catch (err) {
+        showToast("Cloud save warning: " + err.message);
+      }
     }
 
     function renderWalletAndHistory() {
@@ -733,7 +820,7 @@
       renderHistory();
     }
 
-    function openPage(pageId, fromExplicitOpen = false) {
+    window.openPage = function(pageId, fromExplicitOpen = false) {
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
       document.getElementById(pageId).classList.add("active");
 
@@ -757,26 +844,25 @@
       } else if (pageId !== "page-deposit") {
         hasAutoTriggeredOnPageOpen = false;
       }
-    }
+    };
 
     document.querySelectorAll(".bnav-btn").forEach(btn => {
       btn.addEventListener("click", () => openPage(btn.dataset.page, true));
     });
 
-    // GENERIC UPI CHOOSER
     function buildUpiUrl(amount) {
       const amt = Math.max(MIN_DEPOSIT, Number(amount) || MIN_DEPOSIT);
       const txnRef = "BT" + Date.now();
       return `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&tr=${encodeURIComponent(txnRef)}&am=${encodeURIComponent(amt.toFixed(2))}&cu=INR`;
     }
 
-    function launchAnyUpiApp() {
+    window.launchAnyUpiApp = function() {
       const amt = Math.max(MIN_DEPOSIT, Number(document.getElementById("depositAmount").value) || MIN_DEPOSIT);
       window.location.href = buildUpiUrl(amt);
       showToast(`Opening UPI apps for ₹${amt}...`);
-    }
+    };
 
-    function setDepositAmt(v) {
+    window.setDepositAmt = function(v) {
       const safeAmt = Math.max(MIN_DEPOSIT, Number(v) || MIN_DEPOSIT);
       document.getElementById("depositAmount").value = safeAmt;
       document.querySelectorAll("#page-deposit .chip").forEach(c => {
@@ -785,58 +871,89 @@
       if (document.getElementById("autoOpenUpi")?.checked) {
         launchAnyUpiApp();
       }
-    }
+    };
 
-    function copyUpi() {
+    window.copyUpi = function() {
       navigator.clipboard?.writeText(UPI_ID);
       showToast("Copied UPI ID: " + UPI_ID);
-    }
+    };
 
-    function addLog(type, details, amount, status) {
-      if (!state.currentUser) return;
-      state.currentUser.history.unshift({
+    function buildLogItem(type, details, amount, status) {
+      return {
         time: new Date().toLocaleTimeString("en-IN"),
         type,
         details,
         amount,
         status
-      });
-      if (state.currentUser.history.length > 100) state.currentUser.history.pop();
-      saveCurrentUserRecord();
-      renderHistory();
+      };
     }
 
-    function submitDeposit() {
+    window.submitDeposit = async function() {
       if (!state.currentUser) return;
       const amt = Number(document.getElementById("depositAmount").value);
       if (!amt || amt < MIN_DEPOSIT) return showToast(`Minimum deposit is ₹${MIN_DEPOSIT.toLocaleString("en-IN")}`);
-      const utr = document.getElementById("utrInput").value.trim() || "UPI-INSTANT";
-      state.currentUser.balance += amt;
-      addLog("Deposit", `UPI (${UPI_ID}) • ${utr}`, `+${formatINR(amt)}`, "Success");
-      renderWalletAndHistory();
-      document.getElementById("utrInput").value = "";
-      showToast(`${formatINR(amt)} added to wallet`);
-    }
+      const utr = document.getElementById("utrInput").value.trim();
+      if (!utr) return showToast("कृपया पेमेंट के बाद UTR / Reference नंबर डालें।");
 
-    function submitWithdraw() {
+      const btn = document.getElementById("depositSubmitBtn");
+      btn.disabled = true;
+      try {
+        await addDoc(collection(db, "deposits"), {
+          uid: state.currentUser.uid,
+          publicCode: state.currentUser.publicCode,
+          userName: state.currentUser.name,
+          amount: amt,
+          upiId: UPI_ID,
+          utr,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+        const nextHistory = [buildLogItem("Deposit", `UTR: ${utr} (${UPI_ID})`, `+${formatINR(amt)}`, "Pending"), ...state.currentUser.history];
+        await persistBalanceAndHistory(state.currentUser.balance, nextHistory);
+        document.getElementById("utrInput").value = "";
+        showToast("Deposit request sent! Admin approval के बाद बैलेंस जुड़ जाएगा।");
+      } catch (err) {
+        showToast("Deposit error: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.submitWithdraw = async function() {
       if (!state.currentUser) return;
       const amt = Number(document.getElementById("withdrawAmount").value);
       const dest = document.getElementById("withdrawDest").value.trim();
       if (!amt || amt < 100) return showToast("Minimum withdrawal is ₹100");
       if (amt > state.currentUser.balance) return showToast("Insufficient wallet balance");
       if (!dest) return showToast("Enter UPI ID or Bank details");
-      state.currentUser.balance -= amt;
-      addLog("Withdraw", `To ${dest}`, `-${formatINR(amt)}`, "Processing");
-      renderWalletAndHistory();
-      showToast(`Withdrawal of ${formatINR(amt)} submitted`);
-    }
 
-    function clearHistory() {
+      const btn = document.getElementById("withdrawSubmitBtn");
+      btn.disabled = true;
+      try {
+        const nextBal = state.currentUser.balance - amt;
+        await addDoc(collection(db, "withdrawals"), {
+          uid: state.currentUser.uid,
+          publicCode: state.currentUser.publicCode,
+          userName: state.currentUser.name,
+          amount: amt,
+          destination: dest,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+        const nextHistory = [buildLogItem("Withdraw", `To ${dest}`, `-${formatINR(amt)}`, "Pending"), ...state.currentUser.history];
+        await persistBalanceAndHistory(nextBal, nextHistory);
+        showToast(`Withdrawal request of ${formatINR(amt)} submitted`);
+      } catch (err) {
+        showToast("Withdraw error: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.clearHistory = async function() {
       if (!state.currentUser) return;
-      state.currentUser.history = [];
-      saveCurrentUserRecord();
-      renderHistory();
-    }
+      await persistBalanceAndHistory(state.currentUser.balance, []);
+    };
 
     function renderHistory() {
       const tbody = document.getElementById("historyBody");
@@ -851,7 +968,7 @@
           <td><strong>${item.type}</strong></td>
           <td>${item.details}</td>
           <td>${item.amount}</td>
-          <td style="color:${item.status === "Win" || item.status === "Success" ? "var(--green)" : item.status === "Loss" ? "var(--red)" : "var(--amber)"}">${item.status}</td>
+          <td style="color:${item.status === "Win" || item.status === "Success" || item.status === "Approved" ? "var(--green)" : item.status === "Loss" || item.status === "Rejected" ? "var(--red)" : "var(--amber)"}">${item.status}</td>
         </tr>
       `).join("");
     }
@@ -1023,7 +1140,7 @@
       `).join("");
     }
 
-    function selectAsset(id) {
+    window.selectAsset = function(id) {
       const found = ASSETS.find(a => a.id === id);
       if (!found) return;
       state.asset = found;
@@ -1031,7 +1148,7 @@
       fetchHistoricalKlines(id);
       updatePriceHeader();
       drawChart();
-    }
+    };
 
     function updatePriceHeader() {
       const a = state.asset;
@@ -1053,18 +1170,18 @@
       });
     });
 
-    function toggleEma() {
+    window.toggleEma = function() {
       state.showEma = !state.showEma;
       document.getElementById("emaToggleBtn").classList.toggle("active", state.showEma);
       drawChart();
-    }
+    };
 
-    function toggleChartMode() {
+    window.toggleChartMode = function() {
       state.chartMode = state.chartMode === "candles" ? "area" : "candles";
       const btn = document.getElementById("modeToggleBtn");
       btn.textContent = state.chartMode === "candles" ? "Candles" : "Area";
       drawChart();
-    }
+    };
 
     function computeEma(candles, period = 9) {
       const k = 2 / (period + 1);
@@ -1244,12 +1361,12 @@
     window.addEventListener("resize", drawChart);
 
     // UP / DOWN TRADING
-    function setTradeAmt(v) {
+    window.setTradeAmt = function(v) {
       document.getElementById("tradeAmount").value = v;
       document.querySelectorAll(".order-panel .quick-row .chip").forEach(c => {
         c.classList.toggle("active", Number(c.textContent.replace(/[^\d]/g, "")) === v);
       });
-    }
+    };
 
     document.querySelectorAll(".expiry-chip").forEach(chip => {
       chip.addEventListener("click", () => {
@@ -1259,16 +1376,18 @@
       });
     });
 
-    function placeTrade(dir) {
+    window.placeTrade = async function(dir) {
       if (!state.currentUser) return;
       const amt = Number(document.getElementById("tradeAmount").value);
       if (!amt || amt < 50) return showToast("Minimum trade is ₹50");
       if (amt > state.currentUser.balance) return showToast("Insufficient balance! Please Deposit first.");
 
-      state.currentUser.balance -= amt;
-      saveCurrentUserRecord();
+      const nextBal = state.currentUser.balance - amt;
+      state.currentUser.balance = nextBal;
+      renderWalletAndHistory();
+
       const entry = state.asset.price;
-      const trade = {
+      state.activeTrades.push({
         id: Date.now() + Math.random(),
         assetId: state.asset.id,
         label: state.asset.label,
@@ -1276,18 +1395,22 @@
         amt,
         entry,
         expiresAt: Date.now() + state.expirySec * 1000
-      };
-      state.activeTrades.push(trade);
-      renderWalletAndHistory();
+      });
       renderActiveTrades();
       showToast(`${dir} trade opened @ ${formatPrice(entry)}`);
-    }
 
-    function tickActiveTrades() {
-      if (!state.currentUser) return;
+      try {
+        await updateDoc(doc(db, "users", state.currentUser.uid), { balance: nextBal });
+      } catch (_) {}
+    };
+
+    async function tickActiveTrades() {
+      if (!state.currentUser || state._settling) return;
       const now = Date.now();
       const remaining = [];
       let changed = false;
+      let deltaBalance = 0;
+      const newLogs = [];
 
       state.activeTrades.forEach(t => {
         if (now >= t.expiresAt) {
@@ -1296,11 +1419,11 @@
           const exit = a.price;
           const won = (t.dir === "UP" && exit > t.entry) || (t.dir === "DOWN" && exit < t.entry);
           if (won) {
-            const payout = Math.round(t.amt * 1.85);
-            state.currentUser.balance += payout;
-            addLog("Trade WIN", `${t.label} ${t.dir} (${formatPrice(t.entry)} → ${formatPrice(exit)})`, `+${formatINR(payout - t.amt)}`, "Win");
+            const payout = Math.round(t.amt * PAYOUT_MULTIPLIER);
+            deltaBalance += payout;
+            newLogs.push(buildLogItem("Trade WIN", `${t.label} ${t.dir} (${formatPrice(t.entry)} → ${formatPrice(exit)})`, `+${formatINR(payout - t.amt)}`, "Win"));
           } else {
-            addLog("Trade LOSS", `${t.label} ${t.dir} (${formatPrice(t.entry)} → ${formatPrice(exit)})`, `-${formatINR(t.amt)}`, "Loss");
+            newLogs.push(buildLogItem("Trade LOSS", `${t.label} ${t.dir} (${formatPrice(t.entry)} → ${formatPrice(exit)})`, `-${formatINR(t.amt)}`, "Loss"));
           }
         } else {
           remaining.push(t);
@@ -1308,8 +1431,12 @@
       });
 
       if (changed) {
+        state._settling = true;
         state.activeTrades = remaining;
-        renderWalletAndHistory();
+        const updatedHistory = [...newLogs, ...state.currentUser.history];
+        const updatedBal = state.currentUser.balance + deltaBalance;
+        await persistBalanceAndHistory(updatedBal, updatedHistory);
+        state._settling = false;
       }
       renderActiveTrades();
     }
@@ -1336,25 +1463,21 @@
       }).join("");
     }
 
-    // INIT
     renderAssetPills();
     updatePriceHeader();
     renderActiveTrades();
     setInterval(tickActiveTrades, 500);
+    subscribeSettings();
 
-    (function bootSession() {
-      try {
-        const savedUid = localStorage.getItem(ACTIVE_SESSION_KEY);
-        const db = getUsersDB();
-        if (savedUid && db[savedUid]) {
-          enterApp(db[savedUid]);
-        } else {
-          switchAuthTab("register");
-        }
-      } catch (_) {
+    onAuthStateChanged(auth, (firebaseUser) => {
+      if (firebaseUser) {
+        attachUserListener(firebaseUser);
+      } else {
+        document.getElementById("appShell").classList.remove("active");
+        document.getElementById("authGate").classList.remove("hidden");
         switchAuthTab("register");
       }
-    })();
+    });
   </script>
 </body>
 </html>
