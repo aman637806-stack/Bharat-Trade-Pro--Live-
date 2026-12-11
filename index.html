@@ -123,7 +123,7 @@
       padding: 12px; margin-top: 12px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
     }
     .qr-frame {
-      width: 132px; height: 132px; background: #fff; border-radius: 10px; padding: 6px;
+      width: 140px; height: 140px; background: #fff; border-radius: 10px; padding: 6px;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .qr-frame img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
@@ -131,8 +131,8 @@
     .upi-id-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
     .upi-code { font-family: monospace; background: var(--panel-2); padding: 6px 10px; border-radius: 7px; font-size: 0.92rem; color: var(--green); }
 
-    .btn-phonepe {
-      background: #5f259f; color: #fff; padding: 10px 14px; font-size: 0.86rem;
+    .btn-upi-chooser {
+      background: var(--blue); color: #fff; padding: 10px 14px; font-size: 0.86rem;
       display: inline-flex; align-items: center; gap: 7px; margin-top: 8px;
     }
 
@@ -251,13 +251,13 @@
     <section id="sec-deposit" class="section">
       <div class="wallet-grid">
         <div class="card">
-          <h2>Deposit Funds (UPI / PhonePe)</h2>
+          <h2>Deposit Funds (Any UPI App)</h2>
           <p style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
-            PhonePe / UPI चुनते ही राशि के साथ अपने आप PhonePe ऐप खुल जाएगा।
+            UPI सेक्शन में आते ही या राशि चुनते ही आपके फ़ोन में मौजूद किसी भी UPI ऐप (GPay, PhonePe, Paytm, BHIM आदि) से पेमेंट करने का विकल्प खुल जाएगा।
           </p>
 
           <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 6px;">Amount (₹)</label>
-          <input id="depositAmount" class="input" type="number" min="100" step="100" value="1000" oninput="refreshUpiLinks()" />
+          <input id="depositAmount" class="input" type="number" min="100" step="100" value="1000" />
           <div class="quick-row">
             <button type="button" class="chip" onclick="setDepositAmt(500)">₹500</button>
             <button type="button" class="chip active" onclick="setDepositAmt(1000)">₹1,000</button>
@@ -266,25 +266,25 @@
           </div>
 
           <div style="margin-top:12px; display:flex; align-items:center; gap:8px;">
-            <input id="autoPhonePe" type="checkbox" checked />
-            <label for="autoPhonePe" style="font-size:0.82rem; color:var(--text);">राशि बदलने/चुनने पर अपने आप PhonePe ऐप खोलें</label>
+            <input id="autoOpenUpi" type="checkbox" checked />
+            <label for="autoOpenUpi" style="font-size:0.82rem; color:var(--text);">UPI सेक्शन खोलने या राशि चुनने पर अपने आप UPI ऐप चुनने का विकल्प खोलें</label>
           </div>
 
           <div class="upi-box">
             <div class="qr-frame">
-              <img id="qrImg" src="7831.jpg" alt="UPI QR Code" onerror="this.style.display='none'; document.getElementById('qrFallback').style.display='block';" />
+              <img id="qrImg" src="https://i.ibb.co/Xr5GnbfW/IMG-20261211-WA0010.jpg" alt="UPI QR Code" onerror="this.style.display='none'; document.getElementById('qrFallback').style.display='block';" />
               <div id="qrFallback" style="display:none; color:#111; font-size:0.72rem; text-align:center; font-weight:700;">
                 QR: meena12184@ptaxis
               </div>
             </div>
             <div style="flex:1; min-width:210px;">
-              <div style="font-size:0.78rem; color:var(--muted);">Merchant / Receiver UPI ID</div>
+              <div style="font-size:0.78rem; color:var(--muted);">Receiver UPI ID</div>
               <div class="upi-id-row">
                 <span id="upiDisplay" class="upi-code">meena12184@ptaxis</span>
                 <button type="button" class="btn-ghost" onclick="copyUpi()">Copy</button>
               </div>
-              <button type="button" class="btn-phonepe" onclick="openPhonePeApp()">
-                Open PhonePe App to Pay
+              <button type="button" class="btn-upi-chooser" onclick="launchAnyUpiApp()">
+                Pay via Any UPI App (GPay / PhonePe / Paytm)
               </button>
             </div>
           </div>
@@ -405,6 +405,7 @@
   <script>
     const UPI_ID = "meena12184@ptaxis";
     const PAYEE_NAME = "BharatTrade Pro";
+    let hasAutoTriggeredOnSectionEnter = false;
 
     const ASSETS = [
       { id: "BTCUSDT", label: "BTC/USDT", price: 96500, prev24: 95200 },
@@ -495,7 +496,14 @@
         b.classList.toggle("active", b.dataset.tab === tab);
       });
 
-      if (tab === "deposit") refreshUpiLinks();
+      if (tab === "deposit") {
+        if (document.getElementById("autoOpenUpi")?.checked && !hasAutoTriggeredOnSectionEnter) {
+          hasAutoTriggeredOnSectionEnter = true;
+          launchAnyUpiApp();
+        }
+      } else {
+        hasAutoTriggeredOnSectionEnter = false;
+      }
       if (tab === "trade") drawChart();
     }
 
@@ -537,31 +545,26 @@
       showToast("Logged out");
     }
 
-    // UPI & PHONEPE AUTO-OPEN
+    // GENERIC UPI CHOOSER (Works across installed UPI apps, not restricted to PhonePe)
     function buildUpiUrl(amount) {
       const amt = Math.max(1, Number(amount) || 100);
-      return `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${encodeURIComponent(amt.toFixed(2))}&cu=INR`;
+      const txnRef = "BT" + Date.now();
+      return `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&tr=${encodeURIComponent(txnRef)}&am=${encodeURIComponent(amt.toFixed(2))}&cu=INR`;
     }
 
-    function openPhonePeApp() {
+    function launchAnyUpiApp() {
       const amt = Number(document.getElementById("depositAmount").value) || 100;
       const upiUrl = buildUpiUrl(amt);
-      const intentUrl = `intent://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${encodeURIComponent(amt.toFixed(2))}&cu=INR#Intent;scheme=upi;package=com.phonepe.app;end`;
-      const isAndroid = /Android/i.test(navigator.userAgent);
-      window.location.href = isAndroid ? intentUrl : upiUrl;
-      showToast(`Opening PhonePe for ₹${amt}...`);
-    }
-
-    function refreshUpiLinks(fromUserSelect = false) {
-      if (fromUserSelect && document.getElementById("autoPhonePe")?.checked) {
-        openPhonePeApp();
-      }
+      window.location.href = upiUrl;
+      showToast(`Opening UPI apps for ₹${amt}...`);
     }
 
     function setDepositAmt(v) {
       document.getElementById("depositAmount").value = v;
       document.querySelectorAll("#sec-deposit .chip").forEach(c => c.classList.toggle("active", Number(c.textContent.replace(/[^\d]/g, "")) === v || (v === 10000 && c.textContent === "10K")));
-      refreshUpiLinks(true);
+      if (document.getElementById("autoOpenUpi")?.checked) {
+        launchAnyUpiApp();
+      }
     }
 
     function copyUpi() {
@@ -745,7 +748,6 @@
         state.reconnectTimer = setTimeout(connectMarketFeed, 3000);
       }
 
-      // Backup ticker sync every 4s
       state.pollTimer = setInterval(async () => {
         try {
           const res = await fetch("https://api.binance.com/api/v3/ticker/price");
@@ -855,7 +857,6 @@
       }
       const range = maxP - minP;
 
-      // Grid
       ctx.strokeStyle = "#172235";
       ctx.lineWidth = 1;
       for (let i = 0; i <= 4; i++) {
@@ -895,7 +896,6 @@
         ctx.fillRect(x - bodyW / 2, top, bodyW, height);
       });
 
-      // Live price line
       const curY = padT + ((maxP - state.asset.price) / range) * plotH;
       ctx.setLineDash([4, 4]);
       ctx.strokeStyle = "#3b82f6";
@@ -912,7 +912,6 @@
       ctx.fillText(formatPrice(state.asset.price), w - padR + 6, curY + 4);
     }
 
-    // UP / DOWN TRADING
     function setTradeAmt(v) {
       document.getElementById("tradeAmount").value = v;
       document.querySelectorAll(".order-panel .quick-row .chip").forEach(c => {
