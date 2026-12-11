@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BharatTrade Pro — Live Market & UP/DOWN Trading</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --panel: #0e1522;
+      --panel-2: #141e30;
+      --border: #1e2d45;
+      --text: #eef3fb;
+      --muted: #8fa2bf;
+      --green: #16c784;
+      --green-bg: rgba(22, 199, 132, 0.14);
+      --red: #ea3943;
+      --red-bg: rgba(234, 57, 67, 0.14);
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 72px; }
+
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 30;
+    }
+
+    .brand-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .logo { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.4px; color: var(--green); }
+    .logo span { color: var(--text); }
+
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      background: var(--green-bg); color: var(--green); border: 1px solid rgba(22,199,132,0.35);
+    }
+    .live-pill.reconnecting { background: rgba(245,158,11,0.16); color: var(--amber); border-color: rgba(245,158,11,0.35); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 1.4s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .nav-tabs { display: flex; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+    .nav-btn {
+      background: transparent; color: var(--muted); border: none; padding: 7px 12px;
+      border-radius: 7px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.active { background: var(--panel-2); color: var(--text); }
+
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .wallet-box { background: var(--bg); border: 1px solid var(--border); padding: 7px 12px; border-radius: 9px; font-size: 0.88rem; }
+    .wallet-box strong { color: var(--green); font-variant-numeric: tabular-nums; }
+
+    button { cursor: pointer; border: none; border-radius: 8px; font-weight: 700; transition: 0.15s; }
+    button:hover { filter: brightness(1.08); }
+
+    .btn-deposit { background: var(--green); color: #052014; padding: 8px 13px; font-size: 0.85rem; }
+    .btn-withdraw { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); padding: 8px 13px; font-size: 0.85rem; }
+    .btn-auth { background: var(--blue); color: #fff; padding: 8px 13px; font-size: 0.85rem; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 7px 11px; font-size: 0.82rem; }
+
+    .container { max-width: 1380px; margin: 16px auto; padding: 0 14px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .trade-grid { display: grid; grid-template-columns: 1fr 350px; gap: 14px; }
+    @media (max-width: 980px) { .trade-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    }
+
+    .asset-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .asset-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .asset-pill {
+      background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 8px; font-size: 0.82rem; font-weight: 700;
+    }
+    .asset-pill.active { background: var(--panel-2); color: var(--text); border-color: var(--blue); }
+
+    .price-readout { display: flex; align-items: baseline; gap: 10px; }
+    .live-price { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .price-change { font-size: 0.86rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+    .up { color: var(--green); background: var(--green-bg); }
+    .down { color: var(--red); background: var(--red-bg); }
+
+    .chart-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .tf-group { display: flex; gap: 5px; }
+    .tf-btn { background: var(--bg); color: var(--muted); border: 1px solid var(--border); padding: 4px 9px; font-size: 0.78rem; }
+    .tf-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .feed-meta { font-size: 0.76rem; color: var(--muted); }
+
+    canvas { width: 100%; height: 390px; display: block; background: #090e17; border-radius: 10px; border: 1px solid var(--border); }
+
+    .order-panel label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 5px; }
+    .input {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 9px; font-size: 0.92rem;
+    }
+    .input:focus { outline: none; border-color: var(--blue); }
+
+    .quick-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 7px; }
+    .chip { background: var(--bg); color: var(--muted); border: 1px solid var(--border); padding: 6px; font-size: 0.78rem; }
+    .chip.active { border-color: var(--blue); color: var(--text); background: var(--panel-2); }
+
+    .trade-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .btn-up { background: var(--green); color: #041e13; padding: 13px; font-size: 0.96rem; }
+    .btn-down { background: var(--red); color: #fff; padding: 13px; font-size: 0.96rem; }
+
+    .active-trades { margin-top: 14px; }
+    .trade-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem;
+    }
+
+    .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 860px) { .wallet-grid { grid-template-columns: 1fr; } }
+
+    .upi-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-top: 12px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+    }
+    .qr-frame {
+      width: 132px; height: 132px; background: #fff; border-radius: 10px; padding: 6px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .qr-frame img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
+
+    .upi-id-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+    .upi-code { font-family: monospace; background: var(--panel-2); padding: 6px 10px; border-radius: 7px; font-size: 0.92rem; color: var(--green); }
+
+    .btn-phonepe {
+      background: #5f259f; color: #fff; padding: 10px 14px; font-size: 0.86rem;
+      display: inline-flex; align-items: center; gap: 7px; margin-top: 8px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
+      align-items: center; justify-content: center; z-index: 60; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 430px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+    .bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+      background: var(--panel); border-top: 1px solid var(--border); padding: 6px 8px;
+      grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    @media (max-width: 720px) { .bottom-nav { display: grid; } }
+    .bnav-btn { background: transparent; color: var(--muted); padding: 7px 4px; font-size: 0.78rem; }
+    .bnav-btn.active { background: var(--panel-2); color: var(--text); }
+
+    .toast {
+      position: fixed; bottom: 82px; right: 16px; z-index: 80; background: var(--panel-2);
+      color: var(--text); border: 1px solid var(--blue); padding: 10px 14px; border-radius: 10px;
+      font-size: 0.85rem; display: none; max-width: 340px;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-row">
+      <div class="logo">Bharat<span>Trade</span> Pro</div>
+      <div id="liveBadge" class="live-pill" title="Click to force reconnect">
+        <span class="dot"></span>
+        <span id="liveStatusText">LIVE MARKET</span>
+      </div>
+      <div class="nav-tabs">
+        <button class="nav-btn active" data-tab="trade">Trade</button>
+        <button class="nav-btn" data-tab="deposit">Deposit</button>
+        <button class="nav-btn" data-tab="withdraw">Withdraw</button>
+        <button class="nav-btn" data-tab="history">History</button>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="wallet-box">Balance: <strong id="headerBalance">₹1,00,000.00</strong></div>
+      <button class="btn-deposit" onclick="switchTab('deposit')">+ Deposit</button>
+      <button class="btn-withdraw" onclick="switchTab('withdraw')">Withdraw</button>
+      <button id="authBtn" class="btn-auth" onclick="openAuthModal()">Login / Register</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TRADE SECTION -->
+    <section id="sec-trade" class="section active">
+      <div class="trade-grid">
+        <div class="card">
+          <div class="asset-bar">
+            <div class="asset-pills" id="assetPills"></div>
+            <div class="price-readout">
+              <div id="livePrice" class="live-price">--</div>
+              <div id="priceChange" class="price-change up">0.00%</div>
+            </div>
+          </div>
+
+          <div class="chart-controls">
+            <div class="tf-group">
+              <button class="tf-btn active" data-tf="1m">1m</button>
+              <button class="tf-btn" data-tf="5m">5m</button>
+              <button class="tf-btn" data-tf="15m">15m</button>
+            </div>
+            <div class="feed-meta" id="feedMeta">Connecting to real-time market feed...</div>
+          </div>
+
+          <canvas id="chartCanvas" width="900" height="390"></canvas>
+        </div>
+
+        <div class="card order-panel">
+          <h3>UP / DOWN Trade</h3>
+          <p style="font-size:0.78rem; color:var(--muted); margin-top:3px;">Payout: <strong style="color:var(--green);">85% Profit</strong> on expiry</p>
+
+          <label>Investment Amount (₹)</label>
+          <input id="tradeAmount" class="input" type="number" min="50" step="50" value="1000" />
+          <div class="quick-row">
+            <button type="button" class="chip" onclick="setTradeAmt(500)">₹500</button>
+            <button type="button" class="chip active" onclick="setTradeAmt(1000)">₹1,000</button>
+            <button type="button" class="chip" onclick="setTradeAmt(5000)">₹5,000</button>
+            <button type="button" class="chip" onclick="setTradeAmt(10000)">₹10K</button>
+          </div>
+
+          <label>Expiry Time</label>
+          <div class="quick-row" style="grid-template-columns: repeat(3, 1fr);">
+            <button type="button" class="chip expiry-chip active" data-sec="15">15s</button>
+            <button type="button" class="chip expiry-chip" data-sec="30">30s</button>
+            <button type="button" class="chip expiry-chip" data-sec="60">60s</button>
+          </div>
+
+          <div class="trade-actions">
+            <button class="btn-up" onclick="placeTrade('UP')">▲ UP (Higher)</button>
+            <button class="btn-down" onclick="placeTrade('DOWN')">▼ DOWN (Lower)</button>
+          </div>
+
+          <div class="active-trades">
+            <div style="font-size:0.84rem; font-weight:700; color:var(--muted);">Active Positions (<span id="activeCount">0</span>)</div>
+            <div id="activeTradesList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEPOSIT & WITHDRAW SECTION -->
+    <section id="sec-deposit" class="section">
+      <div class="wallet-grid">
+        <div class="card">
+          <h2>Deposit Funds (UPI / PhonePe)</h2>
+          <p style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
+            PhonePe / UPI चुनते ही राशि के साथ अपने आप PhonePe ऐप खुल जाएगा।
+          </p>
+
+          <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 6px;">Amount (₹)</label>
+          <input id="depositAmount" class="input" type="number" min="100" step="100" value="1000" oninput="refreshUpiLinks()" />
+          <div class="quick-row">
+            <button type="button" class="chip" onclick="setDepositAmt(500)">₹500</button>
+            <button type="button" class="chip active" onclick="setDepositAmt(1000)">₹1,000</button>
+            <button type="button" class="chip" onclick="setDepositAmt(5000)">₹5,000</button>
+            <button type="button" class="chip" onclick="setDepositAmt(10000)">₹10K</button>
+          </div>
+
+          <div style="margin-top:12px; display:flex; align-items:center; gap:8px;">
+            <input id="autoPhonePe" type="checkbox" checked />
+            <label for="autoPhonePe" style="font-size:0.82rem; color:var(--text);">राशि बदलने/चुनने पर अपने आप PhonePe ऐप खोलें</label>
+          </div>
+
+          <div class="upi-box">
+            <div class="qr-frame">
+              <img id="qrImg" src="7831.jpg" alt="UPI QR Code" onerror="this.style.display='none'; document.getElementById('qrFallback').style.display='block';" />
+              <div id="qrFallback" style="display:none; color:#111; font-size:0.72rem; text-align:center; font-weight:700;">
+                QR: meena12184@ptaxis
+              </div>
+            </div>
+            <div style="flex:1; min-width:210px;">
+              <div style="font-size:0.78rem; color:var(--muted);">Merchant / Receiver UPI ID</div>
+              <div class="upi-id-row">
+                <span id="upiDisplay" class="upi-code">meena12184@ptaxis</span>
+                <button type="button" class="btn-ghost" onclick="copyUpi()">Copy</button>
+              </div>
+              <button type="button" class="btn-phonepe" onclick="openPhonePeApp()">
+                Open PhonePe App to Pay
+              </button>
+            </div>
+          </div>
+
+          <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 5px;">UTR / Reference Number (Optional)</label>
+          <input id="utrInput" class="input" type="text" placeholder="Enter 12-digit UTR after payment" />
+
+          <button class="btn-deposit" style="width:100%; margin-top:12px; padding:12px;" onclick="submitDeposit()">
+            Confirm & Add Funds to Wallet
+          </button>
+        </div>
+
+        <div class="card" id="sec-withdraw-card">
+          <h2>Withdraw Funds</h2>
+          <p style="font-size:0.82rem; color:var(--muted); margin-top:4px;">अपने UPI ID या बैंक खाते में निकासी अनुरोध भेजें।</p>
+
+          <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 5px;">Withdrawal Amount (₹)</label>
+          <input id="withdrawAmount" class="input" type="number" min="100" step="100" value="500" />
+
+          <label style="display:block; font-size:0.8rem; color:var(--muted); margin:10px 0 5px;">Destination UPI ID or Bank Details</label>
+          <input id="withdrawDest" class="input" type="text" placeholder="e.g. yourname@ybl or Acc No + IFSC" />
+
+          <button class="btn-withdraw" style="width:100%; margin-top:12px; padding:12px; background:var(--amber); color:#181002;" onclick="submitWithdraw()">
+            Request Withdrawal
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEDICATED WITHDRAW VIEW -->
+    <section id="sec-withdraw" class="section">
+      <div class="card" style="max-width:560px; margin:0 auto;">
+        <h2>Withdraw Funds</h2>
+        <p style="font-size:0.82rem; color:var(--muted); margin-top:4px;">Available Balance: <strong id="wdAvailBal" style="color:var(--green);">₹1,00,000.00</strong></p>
+
+        <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 5px;">Amount (₹)</label>
+        <input id="withdrawAmountSolo" class="input" type="number" min="100" step="100" value="500" />
+
+        <label style="display:block; font-size:0.8rem; color:var(--muted); margin:10px 0 5px;">UPI ID or Bank Account + IFSC</label>
+        <input id="withdrawDestSolo" class="input" type="text" placeholder="e.g. yourname@okicici or 1234567890 / HDFC0001234" />
+
+        <button class="btn-withdraw" style="width:100%; margin-top:12px; padding:12px; background:var(--amber); color:#181002;" onclick="submitWithdraw('solo')">
+          Submit Withdrawal Request
+        </button>
+      </div>
+    </section>
+
+    <!-- HISTORY SECTION -->
+    <section id="sec-history" class="section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2>Transaction & Trade History</h2>
+          <button class="btn-ghost" onclick="clearHistory()">Clear Log</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Details</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="authTitle">Login to BharatTrade Pro</h3>
+        <button class="btn-ghost" onclick="closeAuthModal()">✕</button>
+      </div>
+
+      <div class="nav-tabs" style="margin-bottom:12px;">
+        <button type="button" id="tabLogin" class="nav-btn active" style="flex:1;" onclick="setAuthMode('login')">Login</button>
+        <button type="button" id="tabRegister" class="nav-btn" style="flex:1;" onclick="setAuthMode('register')">Register</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div id="regFields" style="display:none;">
+          <label style="display:block; font-size:0.8rem; color:var(--muted); margin-bottom:4px;">Full Name</label>
+          <input id="authName" class="input" type="text" placeholder="Enter your full name" style="margin-bottom:10px;" />
+        </div>
+
+        <label style="display:block; font-size:0.8rem; color:var(--muted); margin-bottom:4px;">Mobile / Email</label>
+        <input id="authId" class="input" type="text" required placeholder="+91 98765 43210 or email" style="margin-bottom:10px;" />
+
+        <label style="display:block; font-size:0.8rem; color:var(--muted); margin-bottom:4px;">Password</label>
+        <input id="authPass" class="input" type="password" required placeholder="Enter password" style="margin-bottom:12px;" />
+
+        <button type="submit" class="btn-auth" style="width:100%; padding:11px;" id="authSubmitBtn">Sign In</button>
+      </form>
+
+      <div id="loggedInBox" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+        <p style="font-size:0.85rem; margin-bottom:8px;">Signed in as: <strong id="currentUserLabel"></strong></p>
+        <button class="btn-ghost" style="width:100%;" onclick="logoutUser()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-tab="trade">Trade</button>
+    <button class="bnav-btn" data-tab="deposit">Deposit</button>
+    <button class="bnav-btn" data-tab="withdraw">Withdraw</button>
+    <button class="bnav-btn" data-tab="history">History</button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const UPI_ID = "meena12184@ptaxis";
+    const PAYEE_NAME = "BharatTrade Pro";
+
+    const ASSETS = [
+      { id: "BTCUSDT", label: "BTC/USDT", price: 96500, prev24: 95200 },
+      { id: "ETHUSDT", label: "ETH/USDT", price: 3580, prev24: 3510 },
+      { id: "SOLUSDT", label: "SOL/USDT", price: 215, prev24: 208 },
+      { id: "BNBUSDT", label: "BNB/USDT", price: 685, prev24: 672 },
+      { id: "XRPUSDT", label: "XRP/USDT", price: 2.38, prev24: 2.29 },
+      { id: "PAXGUSDT", label: "GOLD (XAU)", price: 2740, prev24: 2715 }
+    ];
+
+    const state = {
+      asset: ASSETS[0],
+      timeframe: "1m",
+      expirySec: 15,
+      balance: 100000,
+      user: null,
+      candles: {},
+      activeTrades: [],
+      history: [],
+      ws: null,
+      reconnectTimer: null,
+      pollTimer: null,
+      lastTickAt: null,
+      feedSource: "Connecting"
+    };
+
+    function formatINR(n) {
+      return "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatPrice(p) {
+      const num = Number(p);
+      if (!isFinite(num)) return "--";
+      return num >= 100 ? num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : num.toFixed(4);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("bt_pro_v1", JSON.stringify({
+          balance: state.balance,
+          user: state.user,
+          history: state.history
+        }));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("bt_pro_v1");
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.balance === "number") state.balance = parsed.balance;
+        if (parsed.user) state.user = parsed.user;
+        if (Array.isArray(parsed.history)) state.history = parsed.history;
+      } catch (_) {}
+    }
+
+    function renderWalletAndAuth() {
+      document.getElementById("headerBalance").textContent = formatINR(state.balance);
+      document.getElementById("wdAvailBal").textContent = formatINR(state.balance);
+      const authBtn = document.getElementById("authBtn");
+      const loggedBox = document.getElementById("loggedInBox");
+      const userLbl = document.getElementById("currentUserLabel");
+      if (state.user) {
+        authBtn.textContent = state.user.name || state.user.id;
+        loggedBox.style.display = "block";
+        userLbl.textContent = `${state.user.name || "Trader"} (${state.user.id})`;
+      } else {
+        authBtn.textContent = "Login / Register";
+        loggedBox.style.display = "none";
+      }
+      renderHistory();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById("sec-" + tab).classList.add("active");
+
+      document.querySelectorAll(".nav-btn, .bnav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+
+      if (tab === "deposit") refreshUpiLinks();
+      if (tab === "trade") drawChart();
+    }
+
+    document.querySelectorAll(".nav-btn, .bnav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // AUTH
+    function openAuthModal() { document.getElementById("authModal").classList.add("open"); }
+    function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
+
+    function setAuthMode(mode) {
+      const isReg = mode === "register";
+      document.getElementById("tabLogin").classList.toggle("active", !isReg);
+      document.getElementById("tabRegister").classList.toggle("active", isReg);
+      document.getElementById("regFields").style.display = isReg ? "block" : "none";
+      document.getElementById("authTitle").textContent = isReg ? "Create Account" : "Login to BharatTrade Pro";
+      document.getElementById("authSubmitBtn").textContent = isReg ? "Register & Login" : "Sign In";
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const isReg = document.getElementById("tabRegister").classList.contains("active");
+      const id = document.getElementById("authId").value.trim();
+      const name = document.getElementById("authName").value.trim() || id.split("@")[0] || "Trader";
+      if (!id) return;
+      state.user = { id, name: isReg ? name : (state.user?.id === id ? state.user.name : name) };
+      saveState();
+      renderWalletAndAuth();
+      closeAuthModal();
+      showToast(`Welcome, ${state.user.name}`);
+    }
+
+    function logoutUser() {
+      state.user = null;
+      saveState();
+      renderWalletAndAuth();
+      closeAuthModal();
+      showToast("Logged out");
+    }
+
+    // UPI & PHONEPE AUTO-OPEN
+    function buildUpiUrl(amount) {
+      const amt = Math.max(1, Number(amount) || 100);
+      return `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${encodeURIComponent(amt.toFixed(2))}&cu=INR`;
+    }
+
+    function openPhonePeApp() {
+      const amt = Number(document.getElementById("depositAmount").value) || 100;
+      const upiUrl = buildUpiUrl(amt);
+      const intentUrl = `intent://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${encodeURIComponent(amt.toFixed(2))}&cu=INR#Intent;scheme=upi;package=com.phonepe.app;end`;
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      window.location.href = isAndroid ? intentUrl : upiUrl;
+      showToast(`Opening PhonePe for ₹${amt}...`);
+    }
+
+    function refreshUpiLinks(fromUserSelect = false) {
+      if (fromUserSelect && document.getElementById("autoPhonePe")?.checked) {
+        openPhonePeApp();
+      }
+    }
+
+    function setDepositAmt(v) {
+      document.getElementById("depositAmount").value = v;
+      document.querySelectorAll("#sec-deposit .chip").forEach(c => c.classList.toggle("active", Number(c.textContent.replace(/[^\d]/g, "")) === v || (v === 10000 && c.textContent === "10K")));
+      refreshUpiLinks(true);
+    }
+
+    function copyUpi() {
+      navigator.clipboard?.writeText(UPI_ID);
+      showToast("Copied UPI ID: " + UPI_ID);
+    }
+
+    function addLog(type, details, amount, status) {
+      state.history.unshift({
+        time: new Date().toLocaleTimeString("en-IN"),
+        type,
+        details,
+        amount,
+        status
+      });
+      if (state.history.length > 100) state.history.pop();
+      saveState();
+      renderHistory();
+    }
+
+    function submitDeposit() {
+      const amt = Number(document.getElementById("depositAmount").value);
+      if (!amt || amt < 100) return showToast("Minimum deposit is ₹100");
+      const utr = document.getElementById("utrInput").value.trim() || "UPI-INSTANT";
+      state.balance += amt;
+      addLog("Deposit", `UPI (${UPI_ID}) • ${utr}`, `+${formatINR(amt)}`, "Success");
+      renderWalletAndAuth();
+      document.getElementById("utrInput").value = "";
+      showToast(`${formatINR(amt)} added to wallet`);
+    }
+
+    function submitWithdraw(mode = "grid") {
+      const amtEl = document.getElementById(mode === "solo" ? "withdrawAmountSolo" : "withdrawAmount");
+      const destEl = document.getElementById(mode === "solo" ? "withdrawDestSolo" : "withdrawDest");
+      const amt = Number(amtEl.value);
+      const dest = destEl.value.trim();
+      if (!amt || amt < 100) return showToast("Minimum withdrawal is ₹100");
+      if (amt > state.balance) return showToast("Insufficient wallet balance");
+      if (!dest) return showToast("Enter UPI ID or Bank details");
+      state.balance -= amt;
+      addLog("Withdraw", `To ${dest}`, `-${formatINR(amt)}`, "Processing");
+      renderWalletAndAuth();
+      showToast(`Withdrawal of ${formatINR(amt)} submitted`);
+    }
+
+    function clearHistory() {
+      state.history = [];
+      saveState();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById("historyBody");
+      if (!state.history.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">No transactions yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.history.map(item => `
+        <tr>
+          <td>${item.time}</td>
+          <td><strong>${item.type}</strong></td>
+          <td>${item.details}</td>
+          <td>${item.amount}</td>
+          <td style="color:${item.status === "Win" || item.status === "Success" ? "var(--green)" : item.status === "Loss" ? "var(--red)" : "var(--amber)"}">${item.status}</td>
+        </tr>
+      `).join("");
+    }
+
+    // LIVE MARKET FEED (Binance WebSocket + REST Klines + Auto-Reconnect)
+    function ensureSeedCandles(assetId) {
+      if (state.candles[assetId]?.length) return;
+      const a = ASSETS.find(x => x.id === assetId) || ASSETS[0];
+      let p = a.price;
+      const arr = [];
+      const now = Math.floor(Date.now() / 60000) * 60000;
+      for (let i = 59; i >= 0; i--) {
+        const o = p;
+        const delta = (Math.random() - 0.49) * o * 0.0025;
+        const c = Math.max(0.0001, o + delta);
+        const h = Math.max(o, c) * (1 + Math.random() * 0.0012);
+        const l = Math.min(o, c) * (1 - Math.random() * 0.0012);
+        arr.push({ t: now - i * 60000, o, h, l, c });
+        p = c;
+      }
+      state.candles[assetId] = arr;
+      a.price = p;
+    }
+
+    async function fetchHistoricalKlines(assetId) {
+      try {
+        const url = `https://api.binance.com/api/v3/klines?symbol=${assetId}&interval=${state.timeframe}&limit=60`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Klines HTTP");
+        const data = await res.json();
+        if (!Array.isArray(data) || !data.length) return;
+        state.candles[assetId] = data.map(k => ({
+          t: k[0],
+          o: parseFloat(k[1]),
+          h: parseFloat(k[2]),
+          l: parseFloat(k[3]),
+          c: parseFloat(k[4])
+        }));
+        const last = state.candles[assetId][state.candles[assetId].length - 1];
+        const assetObj = ASSETS.find(x => x.id === assetId);
+        if (assetObj && last) {
+          assetObj.price = last.c;
+          state.feedSource = "Binance REST + WS";
+          state.lastTickAt = new Date().toLocaleTimeString("en-IN");
+          updatePriceHeader();
+          drawChart();
+        }
+      } catch (_) {
+        ensureSeedCandles(assetId);
+      }
+    }
+
+    function setConnectionBadge(mode, text) {
+      const badge = document.getElementById("liveBadge");
+      const label = document.getElementById("liveStatusText");
+      badge.classList.toggle("reconnecting", mode !== "live");
+      label.textContent = text;
+    }
+
+    function connectMarketFeed() {
+      clearTimeout(state.reconnectTimer);
+      clearInterval(state.pollTimer);
+      if (state.ws) {
+        try { state.ws.onclose = null; state.ws.close(); } catch (_) {}
+      }
+
+      ASSETS.forEach(a => ensureSeedCandles(a.id));
+      fetchHistoricalKlines(state.asset.id);
+      setConnectionBadge("reconnecting", "CONNECTING...");
+
+      const streams = ASSETS.map(a => `${a.id.toLowerCase()}@ticker`).join("/");
+      try {
+        const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
+        state.ws = ws;
+
+        ws.onopen = () => {
+          state.feedSource = "Binance WebSocket";
+          setConnectionBadge("live", "LIVE MARKET");
+        };
+
+        ws.onmessage = (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            const d = msg.data;
+            if (!d || !d.s) return;
+            const assetObj = ASSETS.find(x => x.id === d.s);
+            if (!assetObj) return;
+            const price = parseFloat(d.c);
+            const open24 = parseFloat(d.o);
+            if (!isFinite(price)) return;
+
+            assetObj.price = price;
+            if (isFinite(open24) && open24 > 0) assetObj.prev24 = open24;
+            state.lastTickAt = new Date().toLocaleTimeString("en-IN");
+            state.feedSource = "Binance Live WS";
+            setConnectionBadge("live", "LIVE MARKET");
+
+            updateCurrentCandle(assetObj.id, price);
+            if (assetObj.id === state.asset.id) {
+              updatePriceHeader();
+              drawChart();
+            }
+            tickActiveTrades();
+          } catch (_) {}
+        };
+
+        ws.onerror = () => {
+          setConnectionBadge("reconnecting", "RECONNECTING...");
+        };
+
+        ws.onclose = () => {
+          setConnectionBadge("reconnecting", "RECONNECTING...");
+          state.reconnectTimer = setTimeout(connectMarketFeed, 2500);
+        };
+      } catch (_) {
+        setConnectionBadge("reconnecting", "RECONNECTING...");
+        state.reconnectTimer = setTimeout(connectMarketFeed, 3000);
+      }
+
+      // Backup ticker sync every 4s
+      state.pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch("https://api.binance.com/api/v3/ticker/price");
+          if (!res.ok) return;
+          const list = await res.json();
+          const map = new Map(list.map(x => [x.symbol, parseFloat(x.price)]));
+          let changed = false;
+          ASSETS.forEach(a => {
+            const val = map.get(a.id);
+            if (isFinite(val)) {
+              a.price = val;
+              updateCurrentCandle(a.id, val);
+              if (a.id === state.asset.id) changed = true;
+            }
+          });
+          if (changed) {
+            state.lastTickAt = new Date().toLocaleTimeString("en-IN");
+            updatePriceHeader();
+            drawChart();
+          }
+          tickActiveTrades();
+        } catch (_) {}
+      }, 4000);
+    }
+
+    function updateCurrentCandle(assetId, price) {
+      ensureSeedCandles(assetId);
+      const arr = state.candles[assetId];
+      const bucketMs = state.timeframe === "15m" ? 900000 : state.timeframe === "5m" ? 300000 : 60000;
+      const bucket = Math.floor(Date.now() / bucketMs) * bucketMs;
+      let last = arr[arr.length - 1];
+      if (!last || last.t < bucket) {
+        const openP = last ? last.c : price;
+        last = { t: bucket, o: openP, h: Math.max(openP, price), l: Math.min(openP, price), c: price };
+        arr.push(last);
+        if (arr.length > 80) arr.shift();
+      } else {
+        last.c = price;
+        last.h = Math.max(last.h, price);
+        last.l = Math.min(last.l, price);
+      }
+    }
+
+    document.getElementById("liveBadge").addEventListener("click", () => {
+      showToast("Forcing live market reconnect...");
+      connectMarketFeed();
+    });
+
+    function renderAssetPills() {
+      const wrap = document.getElementById("assetPills");
+      wrap.innerHTML = ASSETS.map(a => `
+        <button class="asset-pill ${a.id === state.asset.id ? "active" : ""}" onclick="selectAsset('${a.id}')">${a.label}</button>
+      `).join("");
+    }
+
+    function selectAsset(id) {
+      const found = ASSETS.find(a => a.id === id);
+      if (!found) return;
+      state.asset = found;
+      renderAssetPills();
+      fetchHistoricalKlines(id);
+      updatePriceHeader();
+      drawChart();
+    }
+
+    function updatePriceHeader() {
+      const a = state.asset;
+      document.getElementById("livePrice").textContent = formatPrice(a.price);
+      const chg = a.prev24 ? ((a.price - a.prev24) / a.prev24) * 100 : 0;
+      const chgEl = document.getElementById("priceChange");
+      chgEl.textContent = `${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%`;
+      chgEl.className = "price-change " + (chg >= 0 ? "up" : "down");
+      document.getElementById("feedMeta").textContent =
+        `${state.feedSource} • Last tick: ${state.lastTickAt || "Syncing..."}`;
+    }
+
+    document.querySelectorAll(".tf-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.timeframe = btn.dataset.tf;
+        fetchHistoricalKlines(state.asset.id);
+      });
+    });
+
+    function drawChart() {
+      const canvas = document.getElementById("chartCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ensureSeedCandles(state.asset.id);
+      const candles = state.candles[state.asset.id];
+      const padL = 14, padR = 78, padT = 18, padB = 22;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      let minP = Infinity, maxP = -Infinity;
+      candles.forEach(c => {
+        if (c.l < minP) minP = c.l;
+        if (c.h > maxP) maxP = c.h;
+      });
+      if (!isFinite(minP) || !isFinite(maxP) || minP === maxP) {
+        minP = state.asset.price * 0.99;
+        maxP = state.asset.price * 1.01;
+      }
+      const range = maxP - minP;
+
+      // Grid
+      ctx.strokeStyle = "#172235";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+
+        const val = maxP - (range * i) / 4;
+        ctx.fillStyle = "#7f93b0";
+        ctx.font = "11px monospace";
+        ctx.fillText(formatPrice(val), w - padR + 6, y + 4);
+      }
+
+      const step = plotW / candles.length;
+      const bodyW = Math.max(3, step * 0.62);
+
+      candles.forEach((c, idx) => {
+        const x = padL + idx * step + step / 2;
+        const yOpen = padT + ((maxP - c.o) / range) * plotH;
+        const yClose = padT + ((maxP - c.c) / range) * plotH;
+        const yHigh = padT + ((maxP - c.h) / range) * plotH;
+        const yLow = padT + ((maxP - c.l) / range) * plotH;
+        const bullish = c.c >= c.o;
+        const color = bullish ? "#16c784" : "#ea3943";
+
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x, yHigh);
+        ctx.lineTo(x, yLow);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        const top = Math.min(yOpen, yClose);
+        const height = Math.max(2, Math.abs(yClose - yOpen));
+        ctx.fillRect(x - bodyW / 2, top, bodyW, height);
+      });
+
+      // Live price line
+      const curY = padT + ((maxP - state.asset.price) / range) * plotH;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#3b82f6";
+      ctx.beginPath();
+      ctx.moveTo(padL, curY);
+      ctx.lineTo(w - padR, curY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#3b82f6";
+      ctx.fillRect(w - padR + 2, curY - 10, padR - 4, 20);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 11px monospace";
+      ctx.fillText(formatPrice(state.asset.price), w - padR + 6, curY + 4);
+    }
+
+    // UP / DOWN TRADING
+    function setTradeAmt(v) {
+      document.getElementById("tradeAmount").value = v;
+      document.querySelectorAll(".order-panel .quick-row .chip").forEach(c => {
+        c.classList.toggle("active", Number(c.textContent.replace(/[^\d]/g, "")) === v || (v === 10000 && c.textContent === "10K"));
+      });
+    }
+
+    document.querySelectorAll(".expiry-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".expiry-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        state.expirySec = Number(chip.dataset.sec);
+      });
+    });
+
+    function placeTrade(dir) {
+      const amt = Number(document.getElementById("tradeAmount").value);
+      if (!amt || amt < 50) return showToast("Minimum trade is ₹50");
+      if (amt > state.balance) return showToast("Insufficient balance");
+
+      state.balance -= amt;
+      const entry = state.asset.price;
+      const trade = {
+        id: Date.now() + Math.random(),
+        assetId: state.asset.id,
+        label: state.asset.label,
+        dir,
+        amt,
+        entry,
+        expiresAt: Date.now() + state.expirySec * 1000
+      };
+      state.activeTrades.push(trade);
+      renderWalletAndAuth();
+      renderActiveTrades();
+      showToast(`${dir} trade opened @ ${formatPrice(entry)}`);
+    }
+
+    function tickActiveTrades() {
+      const now = Date.now();
+      const remaining = [];
+      let changed = false;
+
+      state.activeTrades.forEach(t => {
+        if (now >= t.expiresAt) {
+          changed = true;
+          const a = ASSETS.find(x => x.id === t.assetId) || state.asset;
+          const exit = a.price;
+          const won = (t.dir === "UP" && exit > t.entry) || (t.dir === "DOWN" && exit < t.entry);
+          if (won) {
+            const payout = Math.round(t.amt * 1.85);
+            state.balance += payout;
+            addLog("Trade WIN", `${t.label} ${t.dir} (${formatPrice(t.entry)} → ${formatPrice(exit)})`, `+${formatINR(payout - t.amt)}`, "Win");
+          } else {
+            addLog("Trade LOSS", `${t.label} ${t.dir} (${formatPrice(t.entry)} → ${formatPrice(exit)})`, `-${formatINR(t.amt)}`, "Loss");
+          }
+        } else {
+          remaining.push(t);
+        }
+      });
+
+      if (changed) {
+        state.activeTrades = remaining;
+        renderWalletAndAuth();
+      }
+      renderActiveTrades();
+    }
+
+    function renderActiveTrades() {
+      document.getElementById("activeCount").textContent = state.activeTrades.length;
+      const box = document.getElementById("activeTradesList");
+      if (!state.activeTrades.length) {
+        box.innerHTML = `<div style="color:var(--muted); font-size:0.78rem; margin-top:6px;">No open positions.</div>`;
+        return;
+      }
+      const now = Date.now();
+      box.innerHTML = state.activeTrades.map(t => {
+        const left = Math.max(0, Math.ceil((t.expiresAt - now) / 1000));
+        return `
+          <div class="trade-item">
+            <div>
+              <strong style="color:${t.dir === "UP" ? "var(--green)" : "var(--red)"}">${t.dir}</strong> ${t.label} • ₹${t.amt}
+              <div style="color:var(--muted); font-size:0.74rem;">Entry: ${formatPrice(t.entry)}</div>
+            </div>
+            <div style="font-weight:800; color:var(--amber);">${left}s</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // INIT
+    loadState();
+    renderAssetPills();
+    updatePriceHeader();
+    renderWalletAndAuth();
+    renderActiveTrades();
+    connectMarketFeed();
+    drawChart();
+    setInterval(tickActiveTrades, 500);
+  </script>
+</body>
+</html>
