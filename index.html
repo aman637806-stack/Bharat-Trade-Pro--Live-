@@ -38,7 +38,7 @@
     }
     .input:focus { outline: none; border-color: var(--blue); }
 
-    /* FULL-SCREEN APP ENTRY (REGISTER FIRST -> LOGIN) */
+    /* FULL-SCREEN APP ENTRY (REGISTER FIRST -> THEN LOGIN) */
     .auth-screen {
       min-height: 100vh; display: flex; align-items: center; justify-content: center;
       padding: 18px;
@@ -120,7 +120,6 @@
     .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.4s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-    /* TINY TOP-RIGHT LOGOUT BUTTON */
     .btn-logout-mini {
       background: rgba(234, 57, 67, 0.14);
       color: #fda4af;
@@ -132,7 +131,6 @@
       flex-shrink: 0;
     }
 
-    /* TOP 4 SECTION BOXES: 1. BALANCE | 2. NAME + USER ID | 3. DEPOSIT | 4. WITHDRAW */
     .top-four-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -347,7 +345,6 @@
             <span id="liveStatusText">LIVE MARKET</span>
           </div>
         </div>
-        <!-- TINY TOP-RIGHT LOGOUT -->
         <button class="btn-logout-mini" onclick="logoutApp()">Logout</button>
       </div>
 
@@ -407,12 +404,12 @@
             <p style="font-size:0.78rem; color:var(--muted); margin-top:3px;">Payout: <strong style="color:var(--green);">85% Profit</strong> on expiry</p>
 
             <label>Investment Amount (₹)</label>
-            <input id="tradeAmount" class="input" type="number" min="50" step="50" value="1000" />
+            <input id="tradeAmount" class="input" type="number" min="50" step="50" value="100" />
             <div class="quick-row">
+              <button type="button" class="chip active" onclick="setTradeAmt(100)">₹100</button>
               <button type="button" class="chip" onclick="setTradeAmt(500)">₹500</button>
-              <button type="button" class="chip active" onclick="setTradeAmt(1000)">₹1,000</button>
+              <button type="button" class="chip" onclick="setTradeAmt(1000)">₹1,000</button>
               <button type="button" class="chip" onclick="setTradeAmt(5000)">₹5,000</button>
-              <button type="button" class="chip" onclick="setTradeAmt(10000)">₹10K</button>
             </div>
 
             <label>Expiry Time</label>
@@ -444,10 +441,10 @@
           </p>
 
           <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 6px;">Amount (₹)</label>
-          <input id="depositAmount" class="input" type="number" min="100" step="100" value="1000" />
+          <input id="depositAmount" class="input" type="number" min="100" step="100" value="500" />
           <div class="quick-row">
-            <button type="button" class="chip" onclick="setDepositAmt(500)">₹500</button>
-            <button type="button" class="chip active" onclick="setDepositAmt(1000)">₹1,000</button>
+            <button type="button" class="chip active" onclick="setDepositAmt(500)">₹500</button>
+            <button type="button" class="chip" onclick="setDepositAmt(1000)">₹1,000</button>
             <button type="button" class="chip" onclick="setDepositAmt(5000)">₹5,000</button>
             <button type="button" class="chip" onclick="setDepositAmt(10000)">₹10K</button>
           </div>
@@ -544,8 +541,8 @@
   <script>
     const UPI_ID = "meena12184@ptaxis";
     const PAYEE_NAME = "BharatTrade Pro";
-    const USERS_DB_KEY = "bt_pro_users_db_v2";
-    const ACTIVE_SESSION_KEY = "bt_pro_active_uid_v2";
+    const USERS_DB_KEY = "bt_pro_users_db_v3";
+    const ACTIVE_SESSION_KEY = "bt_pro_active_uid_v3";
     let hasAutoTriggeredOnPageOpen = false;
     let authMode = "register";
 
@@ -650,6 +647,9 @@
       if (!userObj.publicCode) {
         userObj.publicCode = generatePublicUserCode();
       }
+      if (typeof userObj.balance !== "number") {
+        userObj.balance = 0;
+      }
       state.currentUser = userObj;
       saveCurrentUserRecord();
       try { localStorage.setItem(ACTIVE_SESSION_KEY, userObj.uid); } catch (_) {}
@@ -693,12 +693,12 @@
           displayId: rawId.trim(),
           name,
           password: pass,
-          balance: 100000,
+          balance: 0,
           history: []
         };
         db[uid] = newUser;
         saveUsersDB(db);
-        showToast("Account created! Welcome " + name);
+        showToast("Account created with ₹0.00 balance. Welcome " + name);
         enterApp(newUser);
       } else {
         const existing = db[uid];
@@ -1245,7 +1245,7 @@
     function setTradeAmt(v) {
       document.getElementById("tradeAmount").value = v;
       document.querySelectorAll(".order-panel .quick-row .chip").forEach(c => {
-        c.classList.toggle("active", Number(c.textContent.replace(/[^\d]/g, "")) === v || (v === 10000 && c.textContent === "10K"));
+        c.classList.toggle("active", Number(c.textContent.replace(/[^\d]/g, "")) === v);
       });
     }
 
@@ -1261,7 +1261,7 @@
       if (!state.currentUser) return;
       const amt = Number(document.getElementById("tradeAmount").value);
       if (!amt || amt < 50) return showToast("Minimum trade is ₹50");
-      if (amt > state.currentUser.balance) return showToast("Insufficient balance");
+      if (amt > state.currentUser.balance) return showToast("Insufficient balance! Please Deposit first.");
 
       state.currentUser.balance -= amt;
       saveCurrentUserRecord();
