@@ -550,15 +550,14 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Firebase Web App Config (Project Settings > Your apps से अपनी apiKey भरें)
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
+      apiKey: "AIzaSyCPzXizrQDn9tcOMmWXEmjEHLn2WjXTh-w",
       authDomain: "bharattrade-pro.firebaseapp.com",
       projectId: "bharattrade-pro",
       storageBucket: "bharattrade-pro.firebasestorage.app",
       messagingSenderId: "460001361444",
       appId: "1:460001361444:web:e62c38922b7169a57de2b1",
-      measurementId: "G-N8KYZHB7ZP"
+      measurementId: "G-NBKYZHB7ZP"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -973,7 +972,6 @@
       `).join("");
     }
 
-    // LIVE MARKET FEED
     function ensureSeedCandles(assetId) {
       if (state.candles[assetId]?.length) return;
       const a = ASSETS.find(x => x.id === assetId) || ASSETS[0];
@@ -1360,7 +1358,6 @@
     });
     window.addEventListener("resize", drawChart);
 
-    // UP / DOWN TRADING
     window.setTradeAmt = function(v) {
       document.getElementById("tradeAmount").value = v;
       document.querySelectorAll(".order-panel .quick-row .chip").forEach(c => {
