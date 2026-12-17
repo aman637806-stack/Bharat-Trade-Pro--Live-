@@ -37,6 +37,25 @@
     .hidden { display: none; }
     .toast { position: fixed; bottom: 18px; right: 18px; background: var(--panel-2); border: 1px solid var(--blue); padding: 10px 14px; border-radius: 9px; font-size: 0.84rem; display: none; z-index: 99; }
     .toast.show { display: block; }
+    .qr-preview-box {
+      margin-top: 10px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .qr-preview-box img {
+      width: 130px;
+      height: 130px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 8px;
+      padding: 6px;
+    }
   </style>
 </head>
 <body>
@@ -136,6 +155,17 @@
       <label style="display:block; font-size:0.8rem; color:var(--muted); margin:10px 0 4px;">Payout Multiplier (e.g. 1.85 = 85% profit)</label>
       <input id="cfgPayout" class="input" type="number" step="0.01" min="1.1" value="1.85" />
 
+      <label style="display:block; font-size:0.8rem; color:var(--muted); margin:12px 0 4px;">Payment QR Code Image</label>
+      <input id="cfgQrFile" class="input" type="file" accept="image/*" onchange="handleQrFileChange(event)" />
+
+      <div id="qrPreviewBox" class="qr-preview-box">
+        <img id="cfgQrPreview" src="" alt="QR Code Preview" class="hidden" />
+        <div style="flex:1; min-width:160px;">
+          <div id="cfgQrStatus" style="font-size:0.8rem; color:var(--muted);">कोई QR कोड सेट नहीं है।</div>
+          <button type="button" class="btn-ghost" style="margin-top:8px;" onclick="clearQrCode()">Remove QR</button>
+        </div>
+      </div>
+
       <button class="btn-green" style="margin-top:14px; padding:10px 16px; font-size:0.88rem;" onclick="saveSettings()">Save Settings</button>
     </div>
   </div>
@@ -172,6 +202,7 @@
     const db = getFirestore(app);
 
     let unsubs = [];
+    let currentQrDataUrl = "";
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -180,6 +211,48 @@
       clearTimeout(el._t);
       el._t = setTimeout(() => el.classList.remove("show"), 3000);
     }
+
+    function renderQrPreview(dataUrl) {
+      const img = document.getElementById("cfgQrPreview");
+      const status = document.getElementById("cfgQrStatus");
+      if (dataUrl) {
+        img.src = dataUrl;
+        img.classList.remove("hidden");
+        status.textContent = "QR Code तैयार है। 'Save Settings' पर क्लिक करें।";
+      } else {
+        img.src = "";
+        img.classList.add("hidden");
+        status.textContent = "कोई QR कोड सेट नहीं है।";
+      }
+    }
+
+    window.handleQrFileChange = function(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        return showToast("कृपया केवल इमेज फ़ाइल चुनें");
+      }
+      // Firestore document size limit is ~1MB; keep encoded image well under that
+      if (file.size > 700 * 1024) {
+        return showToast("QR इमेज 700KB से छोटी रखें");
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentQrDataUrl = String(reader.result || "");
+        renderQrPreview(currentQrDataUrl);
+        showToast("QR Code preview updated");
+      };
+      reader.onerror = () => showToast("QR फ़ाइल पढ़ने में समस्या आई");
+      reader.readAsDataURL(file);
+    };
+
+    window.clearQrCode = function() {
+      currentQrDataUrl = "";
+      const fileInp = document.getElementById("cfgQrFile");
+      if (fileInp) fileInp.value = "";
+      renderQrPreview("");
+      showToast("QR cleared (Save Settings to apply)");
+    };
 
     window.showTab = function(id, btn) {
       document.querySelectorAll(".adm-tab").forEach(t => t.classList.add("hidden"));
@@ -295,9 +368,10 @@
         await setDoc(doc(db, "settings", "config"), {
           upiId: document.getElementById("cfgUpi").value.trim(),
           minDeposit: Number(document.getElementById("cfgMinDep").value) || 2000,
-          payoutRate: Number(document.getElementById("cfgPayout").value) || 1.85
+          payoutRate: Number(document.getElementById("cfgPayout").value) || 1.85,
+          qrCodeUrl: currentQrDataUrl
         }, { merge: true });
-        showToast("Settings saved");
+        showToast("Settings & QR Code saved");
       } catch (err) {
         showToast("Save error: " + err.message);
       }
@@ -380,6 +454,10 @@
         if (c.upiId) document.getElementById("cfgUpi").value = c.upiId;
         if (c.minDeposit) document.getElementById("cfgMinDep").value = c.minDeposit;
         if (c.payoutRate) document.getElementById("cfgPayout").value = c.payoutRate;
+        if (c.qrCodeUrl) {
+          currentQrDataUrl = c.qrCodeUrl;
+          renderQrPreview(currentQrDataUrl);
+        }
       }).catch(() => {});
     }
 
