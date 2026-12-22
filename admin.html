@@ -19,7 +19,8 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; }
-    button { cursor: pointer; border: none; border-radius: 8px; font-weight: 700; padding: 7px 11px; font-size: 0.78rem; }
+    button { cursor: pointer; border: none; border-radius: 8px; font-weight: 700; padding: 7px 11px; font-size: 0.78rem; transition: opacity 0.2s; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     .input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 10px 12px; border-radius: 9px; font-size: 0.9rem; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
     .login-box { max-width: 390px; margin: 60px auto; }
@@ -34,9 +35,14 @@
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px; }
     th, td { text-align: left; padding: 9px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); }
-    .hidden { display: none; }
-    .toast { position: fixed; bottom: 18px; right: 18px; background: var(--panel-2); border: 1px solid var(--blue); padding: 10px 14px; border-radius: 9px; font-size: 0.84rem; display: none; z-index: 99; }
+    .hidden { display: none !important; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; text-transform: capitalize; }
+    .badge-pending { background: rgba(245, 158, 11, 0.2); color: var(--amber); }
+    .badge-approved, .badge-active { background: rgba(22, 199, 132, 0.2); color: var(--green); }
+    .badge-rejected, .badge-blocked { background: rgba(234, 57, 67, 0.2); color: var(--red); }
+    .toast { position: fixed; bottom: 18px; right: 18px; background: var(--panel-2); border: 1px solid var(--blue); padding: 10px 14px; border-radius: 9px; font-size: 0.84rem; display: none; z-index: 99; max-width: 340px; }
     .toast.show { display: block; }
+    .error-banner { background: rgba(234, 57, 67, 0.15); border: 1px solid var(--red); color: #ff8a90; padding: 10px 14px; border-radius: 10px; font-size: 0.82rem; margin-bottom: 12px; display: none; }
     .qr-preview-box {
       margin-top: 10px;
       padding: 12px;
@@ -63,12 +69,12 @@
   <div id="adminLoginView" class="card login-box">
     <h2 style="color:var(--green); margin-bottom:6px;">BharatTrade Admin</h2>
     <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">Firebase Admin Email & Password से लॉगिन करें।</p>
-    <form onsubmit="adminLogin(event)">
+    <form id="loginForm">
       <label style="display:block; font-size:0.78rem; color:var(--muted); margin-bottom:4px;">Admin Email</label>
       <input id="admEmail" class="input" type="email" required placeholder="admin@bharattrade.app" />
       <label style="display:block; font-size:0.78rem; color:var(--muted); margin:10px 0 4px;">Password</label>
       <input id="admPass" class="input" type="password" required placeholder="Password" />
-      <button class="btn-blue" style="width:100%; margin-top:14px; padding:11px; font-size:0.92rem;" type="submit">Login to Admin Panel</button>
+      <button id="loginBtn" class="btn-blue" style="width:100%; margin-top:14px; padding:11px; font-size:0.92rem;" type="submit">Login to Admin Panel</button>
     </form>
   </div>
 
@@ -80,6 +86,8 @@
       </div>
       <button class="btn-red" onclick="adminLogout()">Logout</button>
     </div>
+
+    <div id="globalError" class="error-banner"></div>
 
     <div class="tabs">
       <button class="tab-btn active" onclick="showTab('tab-deposits', this)">Deposits</button>
@@ -102,7 +110,9 @@
               <th>Action</th>
             </tr>
           </thead>
-          <tbody id="depositsBody"></tbody>
+          <tbody id="depositsBody">
+            <tr><td colspan="6" style="color:var(--muted);">Loading...</td></tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -121,7 +131,9 @@
               <th>Action</th>
             </tr>
           </thead>
-          <tbody id="withdrawalsBody"></tbody>
+          <tbody id="withdrawalsBody">
+            <tr><td colspan="6" style="color:var(--muted);">Loading...</td></tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -139,7 +151,9 @@
               <th>Update Balance</th>
             </tr>
           </thead>
-          <tbody id="usersBody"></tbody>
+          <tbody id="usersBody">
+            <tr><td colspan="5" style="color:var(--muted);">Loading...</td></tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -166,7 +180,7 @@
         </div>
       </div>
 
-      <button class="btn-green" style="margin-top:14px; padding:10px 16px; font-size:0.88rem;" onclick="saveSettings()">Save Settings</button>
+      <button id="saveCfgBtn" class="btn-green" style="margin-top:14px; padding:10px 16px; font-size:0.88rem;" onclick="saveSettings()">Save Settings</button>
     </div>
   </div>
 
@@ -183,8 +197,7 @@
       setDoc,
       updateDoc,
       onSnapshot,
-      query,
-      orderBy
+      runTransaction
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -204,12 +217,40 @@
     let unsubs = [];
     let currentQrDataUrl = "";
 
+    // XSS से बचाव के लिए HTML escape
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 3000);
+      el._t = setTimeout(() => el.classList.remove("show"), 3500);
+    }
+
+    function showErrorBanner(msg) {
+      const el = document.getElementById("globalError");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    function clearErrorBanner() {
+      const el = document.getElementById("globalError");
+      el.textContent = "";
+      el.style.display = "none";
+    }
+
+    // Firestore timestamp या number को milliseconds में बदलने के लिए
+    function getMillis(val) {
+      if (!val) return 0;
+      if (typeof val === "number") return val;
+      if (typeof val.toMillis === "function") return val.toMillis();
+      if (val.seconds) return val.seconds * 1000;
+      return 0;
     }
 
     function renderQrPreview(dataUrl) {
@@ -226,24 +267,47 @@
       }
     }
 
-    window.handleQrFileChange = function(e) {
+    // Image को compress करके छोटा बनाने का फंक्शन ताकि Firestore 1MB लिमिट पार न हो
+    function compressImageToDataUrl(file, maxSize = 400) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSize || h > maxSize) {
+              if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+              else { w = Math.round((w * maxSize) / h); h = maxSize; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleQrFileChange = async function(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       if (!file.type.startsWith("image/")) {
         return showToast("कृपया केवल इमेज फ़ाइल चुनें");
       }
-      // Firestore document size limit is ~1MB; keep encoded image well under that
-      if (file.size > 700 * 1024) {
-        return showToast("QR इमेज 700KB से छोटी रखें");
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        currentQrDataUrl = String(reader.result || "");
+      try {
+        currentQrDataUrl = await compressImageToDataUrl(file, 450);
         renderQrPreview(currentQrDataUrl);
         showToast("QR Code preview updated");
-      };
-      reader.onerror = () => showToast("QR फ़ाइल पढ़ने में समस्या आई");
-      reader.readAsDataURL(file);
+      } catch {
+        showToast("QR फ़ाइल प्रोसेस करने में समस्या आई");
+      }
     };
 
     window.clearQrCode = function() {
@@ -261,80 +325,103 @@
       if (btn) btn.classList.add("active");
     };
 
-    window.adminLogin = async function(e) {
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true;
+      btn.textContent = "Logging in...";
       try {
-        await signInWithEmailAndPassword(auth, document.getElementById("admEmail").value.trim(), document.getElementById("admPass").value);
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("admEmail").value.trim(),
+          document.getElementById("admPass").value
+        );
         showToast("Admin logged in");
       } catch (err) {
         showToast("Login failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Login to Admin Panel";
       }
-    };
+    });
 
     window.adminLogout = async function() {
       unsubs.forEach(fn => fn());
       unsubs = [];
+      clearErrorBanner();
       await signOut(auth);
     };
 
-    async function appendUserHistory(uid, entry) {
-      const uRef = doc(db, "users", uid);
-      const snap = await getDoc(uRef);
-      if (!snap.exists()) return null;
-      const data = snap.data();
-      const hist = Array.isArray(data.history) ? data.history : [];
-      hist.unshift(entry);
-      return { ref: uRef, bal: Number(data.balance || 0), hist: hist.slice(0, 100) };
-    }
-
+    // Transaction के साथ सुरक्षित Deposit Approval/Rejection
     window.handleDeposit = async function(depId, action) {
       try {
-        const dRef = doc(db, "deposits", depId);
-        const dSnap = await getDoc(dRef);
-        if (!dSnap.exists()) return;
-        const dep = dSnap.data();
-        if (dep.status !== "pending") return showToast("Already processed");
+        await runTransaction(db, async (tx) => {
+          const dRef = doc(db, "deposits", depId);
+          const dSnap = await tx.get(dRef);
+          if (!dSnap.exists()) throw new Error("Deposit request नहीं मिली");
 
-        await updateDoc(dRef, { status: action });
-        const userPack = await appendUserHistory(dep.uid, {
-          time: new Date().toLocaleTimeString("en-IN"),
-          type: "Deposit",
-          details: `UTR: ${dep.utr}`,
-          amount: `+₹${Number(dep.amount).toLocaleString("en-IN")}`,
-          status: action === "approved" ? "Approved" : "Rejected"
+          const dep = dSnap.data();
+          if (dep.status !== "pending") throw new Error("यह रिक्वेस्ट पहले ही प्रोसेस हो चुकी है");
+
+          const uRef = doc(db, "users", dep.uid);
+          const uSnap = await tx.get(uRef);
+
+          tx.update(dRef, { status: action, processedAt: Date.now() });
+
+          if (uSnap.exists()) {
+            const uData = uSnap.data();
+            const hist = Array.isArray(uData.history) ? [...uData.history] : [];
+            hist.unshift({
+              time: new Date().toLocaleTimeString("en-IN"),
+              type: "Deposit",
+              details: `UTR: ${dep.utr || "-"}`,
+              amount: `+₹${Number(dep.amount || 0).toLocaleString("en-IN")}`,
+              status: action === "approved" ? "Approved" : "Rejected"
+            });
+
+            const curBal = Number(uData.balance || 0);
+            const nextBal = action === "approved" ? curBal + Number(dep.amount || 0) : curBal;
+            tx.update(uRef, { balance: nextBal, history: hist.slice(0, 100) });
+          }
         });
-
-        if (userPack) {
-          const nextBal = action === "approved" ? userPack.bal + Number(dep.amount || 0) : userPack.bal;
-          await updateDoc(userPack.ref, { balance: nextBal, history: userPack.hist });
-        }
         showToast(`Deposit ${action}`);
       } catch (err) {
         showToast("Error: " + err.message);
       }
     };
 
+    // Transaction के साथ सुरक्षित Withdrawal Approval/Rejection
     window.handleWithdraw = async function(wdId, action) {
       try {
-        const wRef = doc(db, "withdrawals", wdId);
-        const wSnap = await getDoc(wRef);
-        if (!wSnap.exists()) return;
-        const wd = wSnap.data();
-        if (wd.status !== "pending") return showToast("Already processed");
+        await runTransaction(db, async (tx) => {
+          const wRef = doc(db, "withdrawals", wdId);
+          const wSnap = await tx.get(wRef);
+          if (!wSnap.exists()) throw new Error("Withdrawal request नहीं मिली");
 
-        await updateDoc(wRef, { status: action });
-        const userPack = await appendUserHistory(wd.uid, {
-          time: new Date().toLocaleTimeString("en-IN"),
-          type: "Withdraw",
-          details: `To ${wd.destination}`,
-          amount: `-₹${Number(wd.amount).toLocaleString("en-IN")}`,
-          status: action === "approved" ? "Approved" : "Rejected"
+          const wd = wSnap.data();
+          if (wd.status !== "pending") throw new Error("यह रिक्वेस्ट पहले ही प्रोसेस हो चुकी है");
+
+          const uRef = doc(db, "users", wd.uid);
+          const uSnap = await tx.get(uRef);
+
+          tx.update(wRef, { status: action, processedAt: Date.now() });
+
+          if (uSnap.exists()) {
+            const uData = uSnap.data();
+            const hist = Array.isArray(uData.history) ? [...uData.history] : [];
+            hist.unshift({
+              time: new Date().toLocaleTimeString("en-IN"),
+              type: "Withdraw",
+              details: `To ${wd.destination || "-"}`,
+              amount: `-₹${Number(wd.amount || 0).toLocaleString("en-IN")}`,
+              status: action === "approved" ? "Approved" : "Rejected"
+            });
+
+            const curBal = Number(uData.balance || 0);
+            const nextBal = action === "rejected" ? curBal + Number(wd.amount || 0) : curBal;
+            tx.update(uRef, { balance: nextBal, history: hist.slice(0, 100) });
+          }
         });
-
-        if (userPack) {
-          const nextBal = action === "rejected" ? userPack.bal + Number(wd.amount || 0) : userPack.bal;
-          await updateDoc(userPack.ref, { balance: nextBal, history: userPack.hist });
-        }
         showToast(`Withdrawal ${action}`);
       } catch (err) {
         showToast("Error: " + err.message);
@@ -364,6 +451,8 @@
     };
 
     window.saveSettings = async function() {
+      const btn = document.getElementById("saveCfgBtn");
+      btn.disabled = true;
       try {
         await setDoc(doc(db, "settings", "config"), {
           upiId: document.getElementById("cfgUpi").value.trim(),
@@ -374,80 +463,99 @@
         showToast("Settings & QR Code saved");
       } catch (err) {
         showToast("Save error: " + err.message);
+      } finally {
+        btn.disabled = false;
       }
     };
+
+    function statusBadge(st) {
+      const s = (st || "pending").toLowerCase();
+      return `<span class="badge badge-${esc(s)}">${esc(s)}</span>`;
+    }
 
     function startListeners() {
       unsubs.forEach(fn => fn());
       unsubs = [];
+      clearErrorBanner();
 
-      unsubs.push(onSnapshot(query(collection(db, "deposits"), orderBy("createdAt", "desc")), (snap) => {
-        const rows = [];
-        snap.forEach(docSnap => {
-          const d = docSnap.data();
-          rows.push(`
-            <tr>
-              <td>${d.userName || "-"}</td>
-              <td>${d.publicCode || "-"}</td>
-              <td>${d.utr || "-"}</td>
-              <td>₹${Number(d.amount || 0).toLocaleString("en-IN")}</td>
-              <td>${d.status}</td>
-              <td>
-                ${d.status === "pending"
-                  ? `<button class="btn-green" onclick="handleDeposit('${docSnap.id}','approved')">Approve</button>
-                     <button class="btn-red" onclick="handleDeposit('${docSnap.id}','rejected')">Reject</button>`
-                  : "-"}
-              </td>
-            </tr>
-          `);
-        });
-        document.getElementById("depositsBody").innerHTML = rows.join("") || `<tr><td colspan="6">No deposits</td></tr>`;
-      }, () => {}));
+      // 1. Deposits Listener (बिना orderBy के ताकि कोई भी doc मिस न हो)
+      unsubs.push(onSnapshot(collection(db, "deposits"), (snap) => {
+        const list = [];
+        snap.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
+        list.sort((a, b) => getMillis(b.createdAt) - getMillis(a.createdAt));
 
-      unsubs.push(onSnapshot(query(collection(db, "withdrawals"), orderBy("createdAt", "desc")), (snap) => {
-        const rows = [];
-        snap.forEach(docSnap => {
-          const w = docSnap.data();
-          rows.push(`
-            <tr>
-              <td>${w.userName || "-"}</td>
-              <td>${w.publicCode || "-"}</td>
-              <td>${w.destination || "-"}</td>
-              <td>₹${Number(w.amount || 0).toLocaleString("en-IN")}</td>
-              <td>${w.status}</td>
-              <td>
-                ${w.status === "pending"
-                  ? `<button class="btn-green" onclick="handleWithdraw('${docSnap.id}','approved')">Approve</button>
-                     <button class="btn-red" onclick="handleWithdraw('${docSnap.id}','rejected')">Reject</button>`
-                  : "-"}
-              </td>
-            </tr>
-          `);
-        });
-        document.getElementById("withdrawalsBody").innerHTML = rows.join("") || `<tr><td colspan="6">No withdrawals</td></tr>`;
-      }, () => {}));
+        const rows = list.map(d => `
+          <tr>
+            <td>${esc(d.userName || "-")}</td>
+            <td>${esc(d.publicCode || "-")}</td>
+            <td>${esc(d.utr || "-")}</td>
+            <td>₹${Number(d.amount || 0).toLocaleString("en-IN")}</td>
+            <td>${statusBadge(d.status)}</td>
+            <td>
+              ${d.status === "pending"
+                ? `<button class="btn-green" onclick="handleDeposit('${esc(d.id)}','approved')">Approve</button>
+                   <button class="btn-red" onclick="handleDeposit('${esc(d.id)}','rejected')">Reject</button>`
+                : "-"}
+            </td>
+          </tr>
+        `);
+        document.getElementById("depositsBody").innerHTML = rows.join("") || `<tr><td colspan="6">No deposits found</td></tr>`;
+      }, (err) => {
+        showErrorBanner("Firestore Permission Error (Deposits): " + err.message);
+      }));
 
+      // 2. Withdrawals Listener
+      unsubs.push(onSnapshot(collection(db, "withdrawals"), (snap) => {
+        const list = [];
+        snap.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
+        list.sort((a, b) => getMillis(b.createdAt) - getMillis(a.createdAt));
+
+        const rows = list.map(w => `
+          <tr>
+            <td>${esc(w.userName || "-")}</td>
+            <td>${esc(w.publicCode || "-")}</td>
+            <td>${esc(w.destination || "-")}</td>
+            <td>₹${Number(w.amount || 0).toLocaleString("en-IN")}</td>
+            <td>${statusBadge(w.status)}</td>
+            <td>
+              ${w.status === "pending"
+                ? `<button class="btn-green" onclick="handleWithdraw('${esc(w.id)}','approved')">Approve</button>
+                   <button class="btn-red" onclick="handleWithdraw('${esc(w.id)}','rejected')">Reject</button>`
+                : "-"}
+            </td>
+          </tr>
+        `);
+        document.getElementById("withdrawalsBody").innerHTML = rows.join("") || `<tr><td colspan="6">No withdrawals found</td></tr>`;
+      }, (err) => {
+        showErrorBanner("Firestore Permission Error (Withdrawals): " + err.message);
+      }));
+
+      // 3. Users Listener
       unsubs.push(onSnapshot(collection(db, "users"), (snap) => {
         const rows = [];
         snap.forEach(docSnap => {
           const u = docSnap.data();
+          const st = u.status || "active";
           rows.push(`
             <tr>
-              <td>${u.name || "-"}</td>
-              <td>${u.publicCode || "-"} (${u.displayId || ""})</td>
+              <td>${esc(u.name || "-")}</td>
+              <td>${esc(u.publicCode || "-")} (${esc(u.displayId || "")})</td>
               <td>₹${Number(u.balance || 0).toFixed(2)}</td>
-              <td>${u.status || "active"}</td>
+              <td>${statusBadge(st)}</td>
               <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                <input id="bal-inp-${docSnap.id}" class="input" style="width:110px; padding:6px 8px;" type="number" value="${Number(u.balance || 0)}" />
-                <button class="btn-blue" onclick="updateUserBal('${docSnap.id}')">Set</button>
-                <button class="btn-ghost" onclick="toggleBlockUser('${docSnap.id}','${u.status || "active"}')">${u.status === "blocked" ? "Unblock" : "Block"}</button>
+                <input id="bal-inp-${esc(docSnap.id)}" class="input" style="width:110px; padding:6px 8px;" type="number" value="${Number(u.balance || 0)}" />
+                <button class="btn-blue" onclick="updateUserBal('${esc(docSnap.id)}')">Set</button>
+                <button class="btn-ghost" onclick="toggleBlockUser('${esc(docSnap.id)}','${esc(st)}')">${st === "blocked" ? "Unblock" : "Block"}</button>
               </td>
             </tr>
           `);
         });
-        document.getElementById("usersBody").innerHTML = rows.join("") || `<tr><td colspan="5">No users</td></tr>`;
-      }, () => {}));
+        document.getElementById("usersBody").innerHTML = rows.join("") || `<tr><td colspan="5">No users found</td></tr>`;
+      }, (err) => {
+        showErrorBanner("Firestore Permission Error (Users): " + err.message);
+      }));
 
+      // 4. Settings Load
       getDoc(doc(db, "settings", "config")).then((snap) => {
         if (!snap.exists()) return;
         const c = snap.data();
@@ -458,7 +566,9 @@
           currentQrDataUrl = c.qrCodeUrl;
           renderQrPreview(currentQrDataUrl);
         }
-      }).catch(() => {});
+      }).catch((err) => {
+        showErrorBanner("Settings Load Error: " + err.message);
+      });
     }
 
     onAuthStateChanged(auth, (user) => {
